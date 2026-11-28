@@ -4,7 +4,11 @@ Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
   resource :registration, only: %i[ new create ]
-  resource :profile, only: %i[ edit update ]
+  resource :profile, only: %i[ edit update ] do
+    # Renders About me the same way the public page does, so the editor preview
+    # matches it without the Vue side ever handling raw user HTML.
+    post :preview, on: :collection
+  end
 
   # Public profiles. These move to their own origin later in the series.
   get "u/:username", to: "public_profiles#show", as: :public_profile

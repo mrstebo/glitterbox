@@ -11,6 +11,10 @@ class ProfilesController < InertiaController
     }
   end
 
+  def preview
+    render json: { html: AboutMeFilter.call(params[:about_me].to_s) }
+  end
+
   def update
     if profile.update(profile_params)
       redirect_to edit_profile_path, notice: "Profile saved."

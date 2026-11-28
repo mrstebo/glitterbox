@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { contrastRatio } from '@/lib/contrast'
 
@@ -57,6 +57,30 @@ const themeErrors = computed(() =>
     .flatMap(([, messages]) => messages ?? []),
 )
 
+// About me can hold HTML now, so the preview shows what the *server* makes of it
+// (see ProfilesController#preview). The editor never renders raw user input itself.
+const aboutMeHtml = ref('')
+let previewTimer: ReturnType<typeof setTimeout> | undefined
+
+async function refreshPreview() {
+  const token = decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '')
+  const response = await fetch('/profile/preview', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
+    body: JSON.stringify({ about_me: form.about_me }),
+  })
+  if (response.ok) aboutMeHtml.value = (await response.json()).html
+}
+
+watch(
+  () => form.about_me,
+  () => {
+    clearTimeout(previewTimer)
+    previewTimer = setTimeout(refreshPreview, 200)
+  },
+  { immediate: true },
+)
+
 function resetTheme() {
   form.theme = { ...props.default_theme }
 }
@@ -82,6 +106,7 @@ function submit() {
       <label>
         About me
         <textarea v-model="form.about_me" rows="8" :maxlength="ABOUT_ME_LIMIT" />
+        <small class="hint">You can use a little HTML: <code>&lt;b&gt;</code>, <code>&lt;a&gt;</code>, lists and images.</small>
         <small class="hint" :class="{ error: charactersLeft < 100 }">{{ charactersLeft }} characters left</small>
         <small v-if="form.errors.about_me" class="error">{{ form.errors.about_me[0] }}</small>
       </label>
@@ -149,7 +174,9 @@ function submit() {
           <p class="username">@{{ profile.username }}</p>
           <section class="about">
             <h2>About me</h2>
-            <p>{{ form.about_me || 'Nothing here yet.' }}</p>
+            <!-- Server-rendered HTML from /profile/preview, not raw input. See the post. -->
+            <div v-if="aboutMeHtml" v-html="aboutMeHtml" />
+            <p v-else>Nothing here yet.</p>
           </section>
         </main>
       </div>

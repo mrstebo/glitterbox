@@ -4,6 +4,8 @@ A profile platform as customisable as a 2006 MySpace page, without the 2006 secu
 
 It's built in public alongside a blog series on [mrstebo.co.uk](https://www.mrstebo.co.uk/), starting with [Thanks for the Add](https://www.mrstebo.co.uk/myspace-profiles-and-msn-names/). Each post has a matching git tag (`post-1`, `post-2`, …) so you can see the code as it was at the time.
 
+> ⚠️ The **`post-3-vulnerable`** tag is deliberately insecure. It accompanies the post *We Forgot to Block Something* and exists only to show why a blocklist is the wrong way to allow HTML. The `post-3` tag fixes it. Don't run `post-3-vulnerable` anywhere that matters.
+
 **Stack:** Rails 8.1, Ruby 4.0, [Inertia Rails](https://inertia-rails.dev) with Vue 3 and TypeScript, Vite and SQLite.
 
 ## Running it

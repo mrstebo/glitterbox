@@ -8,13 +8,12 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "StEbO"
   end
 
-  test "HTML in a profile is shown as text, not run" do
-    profiles(:one).update!(about_me: "<script>alert('samy is my hero')</script>")
+  test "basic formatting in a profile is rendered as HTML" do
+    profiles(:one).update!(about_me: "I like <b>loud music</b>.")
 
     get public_profile_path("stebo")
 
-    assert_select "script", count: 0
-    assert_includes response.body, "&lt;script&gt;"
+    assert_select ".about b", text: "loud music"
   end
 
   test "unknown profiles are a 404" do
