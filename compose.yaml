@@ -22,6 +22,12 @@ services:
     stdin_open: true
     depends_on:
       - selenium
+    networks:
+      default:
+        # The browser in the selenium container reaches the app by this name.
+        # (Not "app": .app is a real TLD, and Chrome forces it onto https.)
+        aliases:
+          - rails
 
   selenium:
     image: selenium/standalone-chromium
