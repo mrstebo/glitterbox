@@ -181,3 +181,43 @@ a { color: var(--cyan); }
 #nprogress .bar { background: var(--cyan); position: fixed; z-index: 1031; top: 0; left: 0; width: 100%; height: 2px; }
 #nprogress .peg { display: block; position: absolute; right: 0; width: 100px; height: 100%; box-shadow: 0 0 10px var(--cyan), 0 0 5px var(--cyan); opacity: 1; transform: rotate(3deg) translate(0, -4px); }
 #nprogress .spinner { display: none; }
+
+/* The widgets and layout editor */
+.widgets select, .widgets textarea { width: 100%; }
+.layout-editor { display: grid; gap: 0.75rem; }
+.templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.template { display: grid; gap: 0.25rem; font-weight: 400; font-size: 0.85rem; text-align: center; cursor: pointer; }
+.template input { position: absolute; opacity: 0; pointer-events: none; }
+.template-diagram {
+  display: grid; gap: 4px; height: 3rem; padding: 6px;
+  border: 2px solid #ffffff26; border-radius: 0.5rem;
+}
+.template-diagram i { display: block; border-radius: 3px; background: #ffffff26; }
+.template-diagram[data-template="single"] { grid-template-columns: 1fr; }
+.template-diagram[data-template="single"] i + i { display: none; }
+.template-diagram[data-template="sidebar-left"] { grid-template-columns: 1fr 2fr; }
+.template-diagram[data-template="sidebar-right"] { grid-template-columns: 2fr 1fr; }
+.template-diagram[data-template="sidebar-left"] i:first-child,
+.template-diagram[data-template="sidebar-right"] i:last-child { background: var(--magenta); opacity: 0.6; }
+.template input:checked + .template-diagram { border-color: var(--cyan); box-shadow: 0 0 12px #00ffff66; }
+.template input:focus-visible + .template-diagram { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.section { display: grid; gap: 0.35rem; }
+.widget-list { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.widget-list li {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+  padding: 0.4rem 0.6rem; border: 1px solid #ffffff26; border-radius: 0.5rem; background: var(--bg);
+}
+.widget-name { flex: 1; font-weight: 600; }
+.widget-list button {
+  padding: 0.2rem 0.55rem; border: 1px solid #ffffff33; border-radius: 0.4rem;
+  background: none; color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.widget-list button:hover { border-color: var(--cyan); }
+/* <TransitionGroup> adds these classes while widgets move. */
+.widget-move { transition: transform 0.25s ease; }
+.widget-enter-from, .widget-leave-to { opacity: 0; transform: translateX(1rem); }
+.widget-enter-active, .widget-leave-active { transition: opacity 0.2s, transform 0.2s; }
+.widget-leave-active { position: absolute; }
+@media (prefers-reduced-motion: reduce) {
+  .widget-move, .widget-enter-active, .widget-leave-active { transition: none; }
+}

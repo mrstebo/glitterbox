@@ -48,6 +48,25 @@ class ProfileIsolationTest < ApplicationSystemTestCase
     assert_equal "StEbO", profiles(:one).reload.display_name
   end
 
+  test "now playing only loads the player when you press Play" do
+    profiles(:one).update!(now_playing_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+
+    visit profile_page_url("stebo")
+
+    assert_no_selector "now-playing iframe"
+    click_button "Play on YouTube"
+    assert_selector "now-playing iframe[src='https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ']"
+  end
+
+  test "changing the layout updates the preview" do
+    sign_in_through_the_browser(users(:one))
+    visit edit_profile_path
+
+    find("label.template", text: "Sidebar on the right").click
+
+    within_frame("preview") { assert_selector ".profile[data-layout=sidebar-right]" }
+  end
+
   private
     # Pretend AboutMeSanitizer has a bug and lets everything through.
     def with_a_broken_sanitizer

@@ -3,6 +3,18 @@ class ProfilesController < InertiaController
     render inertia: "profiles/edit", props: {
       profile: profile.as_json(only: %i[username display_name about_me]),
       theme: profile.theme.to_h,
+      widgets: {
+        mood: profile.mood.to_s,
+        interests: profile.interests,
+        now_playing_url: profile.now_playing_url.to_s,
+        layout: profile.layout.to_h
+      },
+      # The choices, from the same lists the models check against.
+      moods: Profile::MOODS,
+      interest_labels: Profile::INTERESTS,
+      layout_templates: ProfileLayout::TEMPLATES,
+      widget_labels: ProfileLayout::WIDGETS,
+      section_labels: ProfileLayout::SECTIONS,
       default_theme: ProfileTheme.new.to_h,
       # The choices come from the same lists the model validates against.
       fonts: ProfileTheme::FONTS,
@@ -26,6 +38,6 @@ class ProfilesController < InertiaController
     end
 
     def profile_params
-      params.permit(:display_name, :about_me, theme: ProfileTheme.attribute_names)
+      params.permit(:display_name, :about_me, *Profile.widget_params, theme: ProfileTheme.attribute_names)
     end
 end

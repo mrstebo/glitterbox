@@ -3,6 +3,7 @@ import { Head, useForm } from '@inertiajs/vue3'
 import { computed, onMounted, onWatcherCleanup, useTemplateRef, watch } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { contrastRatio } from '@/lib/contrast'
+import LayoutEditor, { type Layout } from '@/components/LayoutEditor.vue'
 
 defineOptions({ layout: AppLayout })
 
@@ -20,9 +21,22 @@ type Theme = {
   pattern: string
 }
 
+type Widgets = {
+  mood: string
+  interests: Record<string, string>
+  now_playing_url: string
+  layout: Layout
+}
+
 const props = defineProps<{
   profile: Profile
   theme: Theme
+  widgets: Widgets
+  moods: Record<string, string>
+  interest_labels: Record<string, string>
+  layout_templates: Record<string, { label: string; sections: string[] }>
+  widget_labels: Record<string, string>
+  section_labels: Record<string, string>
   default_theme: Theme
   fonts: Record<string, string>
   patterns: Record<string, string>
@@ -35,6 +49,10 @@ const form = useForm({
   about_me: props.profile.about_me ?? '',
   // A copy, so editing the form never changes the prop it came from.
   theme: { ...props.theme },
+  mood: props.widgets.mood,
+  interests: { ...props.widgets.interests },
+  now_playing_url: props.widgets.now_playing_url,
+  layout: props.widgets.layout,
 })
 
 const ABOUT_ME_LIMIT = 5000
@@ -58,6 +76,15 @@ const themeErrors = computed(() =>
     .flatMap(([, messages]) => messages ?? []),
 )
 
+// Just a hint while typing: the server (NowPlaying) decides what's really allowed.
+const nowPlayingService = computed(() => {
+  const url = form.now_playing_url.trim()
+  if (!url) return ''
+  if (/^https?:\/\/(www\.|m\.|music\.)?youtube\.com\/watch\?|^https?:\/\/youtu\.be\//.test(url)) return 'YouTube'
+  if (/^https?:\/\/open\.spotify\.com\//.test(url)) return 'Spotify'
+  return 'unknown'
+})
+
 // The preview is the real profile page, rendered by the preview host from the
 // unsaved form and shown in a sandboxed iframe. A hidden form posts into it, so
 // the editor never handles the HTML itself (and the preview gets the profile's
@@ -69,7 +96,7 @@ function refreshPreview() {
 }
 
 watch(
-  () => [form.display_name, form.about_me, form.theme],
+  () => [form.display_name, form.about_me, form.theme, form.mood, form.interests, form.now_playing_url, form.layout],
   () => {
     const timer = setTimeout(refreshPreview, 250)
     // If anything changes again before the timer fires, start again.
@@ -152,6 +179,39 @@ function submit() {
         <button type="button" class="link-button" @click="resetTheme">Reset theme</button>
       </fieldset>
 
+      <fieldset class="theme widgets">
+        <legend>Widgets</legend>
+
+        <label>
+          Mood
+          <select v-model="form.mood">
+            <option value="">No mood</option>
+            <option v-for="(emoji, key) in moods" :key="key" :value="key">{{ key }} {{ emoji }}</option>
+          </select>
+        </label>
+
+        <label>
+          Now playing
+          <input v-model="form.now_playing_url" type="url" placeholder="A YouTube or Spotify link" />
+          <small v-if="nowPlayingService === 'unknown'" class="error">That doesn't look like a YouTube or Spotify link.</small>
+          <small v-else-if="nowPlayingService" class="hint">✓ {{ nowPlayingService }}</small>
+          <small v-if="form.errors.now_playing_url" class="error">{{ form.errors.now_playing_url[0] }}</small>
+        </label>
+
+        <label v-for="(label, key) in interest_labels" :key="key">
+          {{ label }}
+          <textarea v-model="form.interests[key]" rows="2" maxlength="500" />
+        </label>
+
+        <span class="field-label">Layout</span>
+        <LayoutEditor
+          v-model="form.layout"
+          :templates="layout_templates"
+          :widgets="widget_labels"
+          :sections="section_labels"
+        />
+      </fieldset>
+
       <div class="actions">
         <button type="submit" class="button" :disabled="form.processing || !form.isDirty">Save</button>
         <span v-if="form.isDirty" class="hint">You have unsaved changes</span>
@@ -166,6 +226,25 @@ function submit() {
         <input type="hidden" name="username" :value="profile.username" />
         <input type="hidden" name="display_name" :value="form.display_name" />
         <input type="hidden" name="about_me" :value="form.about_me" />
+        <input type="hidden" name="mood" :value="form.mood" />
+        <input type="hidden" name="now_playing_url" :value="form.now_playing_url" />
+        <input
+          v-for="(value, key) in form.interests"
+          :key="`interest-${key}`"
+          type="hidden"
+          :name="`interests[${key}]`"
+          :value="value"
+        />
+        <input type="hidden" name="layout[template]" :value="form.layout.template" />
+        <template v-for="(widgets, section) in form.layout.sections" :key="section">
+          <input
+            v-for="widget in widgets"
+            :key="`${section}-${widget}`"
+            type="hidden"
+            :name="`layout[sections][${section}][]`"
+            :value="widget"
+          />
+        </template>
         <input
           v-for="(value, key) in form.theme"
           :key="key"
