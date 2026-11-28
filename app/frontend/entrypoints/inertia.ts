@@ -8,6 +8,9 @@ createInertiaApp({
 
   title: (title) => title || "Glitterbox",
 
+  // The progress bar's CSS lives in app.css, so the CSP doesn't need to allow inline styles.
+  progress: { includeCSS: false },
+
   defaults: {
     form: {
       forceIndicesArrayFormatInFormData: false,
