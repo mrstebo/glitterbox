@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Runs Glitterbox and its commands in Docker, like Laravel Sail.
+#
+#   bin/box up               Start the app (add -d to run it in the background)
+#   bin/box down             Stop everything
+#   bin/box setup            Install gems and packages, and prepare the database
+#   bin/box rails <args>     e.g. bin/box rails g model Profile
+#   bin/box test [args]      Run the tests
+#   bin/box shell            Open a shell in the app container
+#   bin/box <anything>       Run any other command in the app container
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Use the running container if there is one, otherwise start a throwaway one.
+run() {
+  local tty=()
+  [ -t 0 ] && [ -t 1 ] || tty=(-T)
+  if [ -n "$(docker compose ps --status running -q app 2>/dev/null)" ]; then
+    docker compose --progress quiet exec "${tty[@]}" app "$@"
+  else
+    docker compose --progress quiet run --rm "${tty[@]}" app "$@"
+  fi
+}
+
+command="${1:-help}"
+shift || true
+
+case "$command" in
+  up)    docker compose up --build "$@" ;;
+  down)  docker compose down "$@" ;;
+  setup) run bin/setup --skip-server ;;
+  test)  run bin/rails test "$@" ;;
+  shell) run bash ;;
+  help)  sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *)     run "$command" "$@" ;;
+esac

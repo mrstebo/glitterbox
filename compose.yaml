@@ -1,0 +1,31 @@
+# Run everything with bin/box (like Laravel Sail), or open in a devcontainer.
+name: glitterbox
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/dev.Dockerfile
+    command: bin/dev
+    ports:
+      - "3000:3000" # Rails
+      - "3036:3036" # Vite (hot reloading)
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+      - node_modules:/rails/node_modules
+    environment:
+      SELENIUM_HOST: selenium
+      CAPYBARA_SERVER_PORT: 45678
+    tty: true
+    stdin_open: true
+    depends_on:
+      - selenium
+
+  selenium:
+    image: selenium/standalone-chromium
+    shm_size: 2gb
+
+volumes:
+  bundle:
+  node_modules:
