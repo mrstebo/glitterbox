@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3'
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 
@@ -12,7 +12,8 @@ const form = useForm({
 })
 
 // Shows people where their page will live as they type.
-const previewUrl = computed(() => `/u/${form.username.trim().toLowerCase() || 'you'}`)
+const page = usePage()
+const previewUrl = computed(() => `${form.username.trim().toLowerCase() || 'you'}.${page.props.profile_domain}`)
 
 function submit() {
   form.post('/registration', { onFinish: () => form.reset('password') })

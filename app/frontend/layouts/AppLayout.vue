@@ -13,7 +13,7 @@ const user = computed(() => page.props.current_user)
     <nav>
       <template v-if="user">
         <Link href="/profile/edit">Edit profile</Link>
-        <a v-if="user.username" :href="`/u/${user.username}`">View profile</a>
+        <a v-if="user.profile_url" :href="user.profile_url">View profile</a>
         <Link href="/session" method="delete" as="button" class="link-button">Sign out</Link>
       </template>
       <template v-else>

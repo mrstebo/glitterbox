@@ -1,15 +1,21 @@
 module ProfilesHelper
-  # The attributes that theme a public profile: the font and pattern as data
-  # attributes (their CSS lives in profile.css), and the colours as custom
-  # properties. An invalid theme never gets this far, but if one ever did, the
-  # page falls back to the default theme rather than printing it.
+  # The font and pattern as data attributes (their CSS lives in profile.css).
+  # The colours come from theme_stylesheet_path.
   def profile_theme_attributes(profile)
-    theme = profile.theme.valid? ? profile.theme : ProfileTheme.new
-
-    {
-      class: "glitterbox-profile",
-      data: { font: theme.font, pattern: theme.pattern },
-      style: theme.css_variables.map { |name, value| "#{name}: #{value}" }.join("; ")
-    }
+    theme = displayable_theme(profile)
+    { class: "glitterbox-profile", data: { font: theme.font, pattern: theme.pattern } }
   end
+
+  # A stylesheet that sets the theme's colours. The theme is in the query string,
+  # so the same URL always gives the same CSS, and it can be cached forever.
+  def theme_stylesheet_path(profile)
+    "/theme.css?#{displayable_theme(profile).to_h.to_query}"
+  end
+
+  private
+    # An invalid theme never gets this far, but if one ever did, the page uses
+    # the default theme rather than printing it.
+    def displayable_theme(profile)
+      profile.theme.valid? ? profile.theme : ProfileTheme.new
+    end
 end

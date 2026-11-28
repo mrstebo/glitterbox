@@ -17,7 +17,7 @@ bin/box setup     # install gems and packages, and prepare the database
 bin/box up        # start Rails and Vite (add -d to run in the background)
 ```
 
-Then open http://glitterbox.localhost:3000.
+Then open http://glitterbox.localhost:3000. Profiles live on their own host, at `http://<username>.glitterbox-profiles.localhost:3000` (browsers send any `*.localhost` address to your machine, so there's nothing to set up).
 
 | Command | What it does |
 | --- | --- |
@@ -33,4 +33,4 @@ Then open http://glitterbox.localhost:3000.
 ## How it's put together
 
 - **The app** (sign up, sign in, the profile editor) is Inertia + Vue, in `app/frontend/pages`.
-- **Public profiles** (`/u/:username`) are plain Rails views with their own layout, and no Inertia or app JavaScript. Later on they move to their own origin.
+- **Public profiles** are plain Rails views on their own host (`<username>.glitterbox-profiles.localhost`), with no app cookies, no JavaScript and a strict Content Security Policy. The editor's live preview is the real profile page, from `preview.glitterbox-profiles.localhost`, in a sandboxed iframe.

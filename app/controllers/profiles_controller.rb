@@ -7,12 +7,9 @@ class ProfilesController < InertiaController
       # The choices come from the same lists the model validates against.
       fonts: ProfileTheme::FONTS,
       patterns: ProfileTheme::PATTERNS,
-      public_url: public_profile_url(profile)
+      public_url: ProfileHost.url(profile.username, request),
+      preview_url: ProfileHost.url(ProfileHost::PREVIEW, request)
     }
-  end
-
-  def preview
-    render json: { html: AboutMeSanitizer.call(params[:about_me].to_s) }
   end
 
   def update

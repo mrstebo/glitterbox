@@ -3,7 +3,7 @@ class Profile < ApplicationRecord
   # follow the rules for a DNS label: 3–30 letters, numbers and dashes, and no
   # dash at either end.
   USERNAME_FORMAT = /\A[a-z0-9][a-z0-9-]{1,28}[a-z0-9]\z/
-  RESERVED_USERNAMES = %w[admin api app assets glitterbox help mail support www].freeze
+  RESERVED_USERNAMES = %w[admin api app assets glitterbox help mail preview support www].freeze
 
   belongs_to :user
 

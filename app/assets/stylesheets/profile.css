@@ -111,6 +111,10 @@
   font-size: 1.1rem;
 }
 
+.glitterbox-profile a {
+  color: var(--profile-accent);
+}
+
 .glitterbox-profile .about p {
   white-space: pre-line;
   overflow-wrap: anywhere;

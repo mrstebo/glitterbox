@@ -2,12 +2,12 @@
   "ignored_warnings": [
     {
       "warning_type": "Cross-Site Scripting",
-      "fingerprint": "997a2040ffef35ab505feb9b7996d4e4f24b0ff8c8e2cefbe2eed4bc3ed62c35",
+      "fingerprint": "ca7d558510499b6d1e86bde2df5c6b79b8abd43c779cc2001d185154b30deaba",
       "check_name": "CrossSiteScripting",
       "message": "Unescaped model attribute",
-      "file": "app/views/public_profiles/show.html.erb",
+      "file": "app/views/public_profiles/_profile.html.erb",
       "line": 11,
-      "note": "Reviewed: about_me is rendered as HTML on purpose, after AboutMeSanitizer allowlists it (app/models/about_me_sanitizer.rb). Brakeman is right to flag html_safe here; this one is deliberate and covered by AboutMeSanitizerTest."
+      "note": "Reviewed: about_me is rendered as HTML on purpose, after AboutMeSanitizer allowlists it (app/models/about_me_sanitizer.rb). Brakeman is right to flag html_safe here; this one is deliberate, covered by AboutMeSanitizerTest, and backed by the profile host's CSP (script-src 'none')."
     }
   ],
   "brakeman_version": "8.1.1"

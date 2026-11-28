@@ -6,9 +6,16 @@ class InertiaController < ApplicationController
   # no need for Rails to also wrap them in a key named after the controller.
   wrap_parameters false
 
-  # Shared with every page, as usePage().props.current_user.
+  # Shared with every page, as usePage().props.
   inertia_share current_user: -> {
     user = resume_session&.user
-    user && { email_address: user.email_address, username: user.profile&.username }
+    user && {
+      email_address: user.email_address,
+      username: user.profile&.username,
+      profile_url: user.profile && ProfileHost.url(user.profile.username, request)
+    }
   }
+
+  # e.g. "glitterbox-profiles.localhost:3000", for showing people their page's address.
+  inertia_share profile_domain: -> { ProfileHost.url("", request).delete_prefix(request.protocol).delete_prefix(".").delete_suffix("/") }
 end
