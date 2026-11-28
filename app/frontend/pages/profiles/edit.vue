@@ -5,6 +5,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import { contrastRatio } from '@/lib/contrast'
 import LayoutEditor, { type Layout } from '@/components/LayoutEditor.vue'
 import PreviewFrame from '@/components/PreviewFrame.vue'
+import TopFriendsPicker from '@/components/TopFriendsPicker.vue'
 
 defineOptions({ layout: AppLayout })
 
@@ -27,12 +28,14 @@ type Widgets = {
   interests: Record<string, string>
   now_playing_url: string
   layout: Layout
+  top_friend_usernames: string[]
 }
 
 const props = defineProps<{
   profile: Profile
   theme: Theme
   widgets: Widgets
+  friends: { username: string; display_name: string }[]
   moods: Record<string, string>
   interest_labels: Record<string, string>
   layout_templates: Record<string, { label: string; sections: string[] }>
@@ -54,6 +57,7 @@ const form = useForm({
   interests: { ...props.widgets.interests },
   now_playing_url: props.widgets.now_playing_url,
   layout: props.widgets.layout,
+  top_friend_usernames: [...props.widgets.top_friend_usernames],
 })
 
 const ABOUT_ME_LIMIT = 5000
@@ -97,7 +101,7 @@ function refreshPreview() {
 }
 
 watch(
-  () => [form.display_name, form.about_me, form.theme, form.mood, form.interests, form.now_playing_url, form.layout],
+  () => [form.display_name, form.about_me, form.theme, form.mood, form.interests, form.now_playing_url, form.layout, form.top_friend_usernames],
   () => {
     const timer = setTimeout(refreshPreview, 250)
     // If anything changes again before the timer fires, start again.
@@ -204,6 +208,10 @@ function submit() {
           <textarea v-model="form.interests[key]" rows="2" maxlength="500" />
         </label>
 
+        <span class="field-label">Top 8</span>
+        <TopFriendsPicker v-model="form.top_friend_usernames" :friends="friends" />
+        <small v-if="form.errors.top_friend_usernames" class="error">{{ form.errors.top_friend_usernames[0] }}</small>
+
         <span class="field-label">Layout</span>
         <LayoutEditor
           v-model="form.layout"
@@ -235,6 +243,13 @@ function submit() {
           type="hidden"
           :name="`interests[${key}]`"
           :value="value"
+        />
+        <input
+          v-for="username in form.top_friend_usernames"
+          :key="`top-${username}`"
+          type="hidden"
+          name="top_friend_usernames[]"
+          :value="username"
         />
         <input type="hidden" name="layout[template]" :value="form.layout.template" />
         <template v-for="(widgets, section) in form.layout.sections" :key="section">

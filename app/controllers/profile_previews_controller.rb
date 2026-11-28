@@ -14,6 +14,7 @@ class ProfilePreviewsController < PublicProfilesController
   def create
     @profile = Profile.new(params.permit(:username, :display_name, :about_me, *Profile.widget_params, theme: ProfileTheme.attribute_names))
     @profile.display_name = @profile.username if @profile.display_name.blank?
+    @preview = true
     render "public_profiles/show"
   end
 

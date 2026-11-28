@@ -202,3 +202,64 @@
 .glitterbox-profile now-playing iframe[data-service="Spotify"] {
   height: 152px;
 }
+
+/* Adding a friend happens on the app: this is just a link there. */
+.glitterbox-profile .add-friend {
+  margin: 0.75rem 0 0;
+}
+
+.glitterbox-profile .add-friend a {
+  display: inline-block;
+  background: var(--profile-background);
+  padding: 0.35rem 0.9rem;
+  border: 2px solid var(--profile-accent);
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The Top 8: each friend's tile is in their own colours (see ThemesController). */
+.glitterbox-profile .top-friends .friend-count {
+  margin-bottom: 0.75rem;
+  opacity: 0.8;
+}
+
+.glitterbox-profile .top-friends ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glitterbox-profile .top-friend a {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.glitterbox-profile .top-friend .tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--tile-accent, var(--profile-accent));
+  border-radius: 0.5rem;
+  background: var(--tile-background, var(--profile-background));
+  color: var(--tile-accent, var(--profile-accent));
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.glitterbox-profile .top-friend a:hover .tile {
+  box-shadow: 0 0 12px var(--tile-accent, var(--profile-accent));
+}
+
+.glitterbox-profile .top-friend .name {
+  font-size: 0.85rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

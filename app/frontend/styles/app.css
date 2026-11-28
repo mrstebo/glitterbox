@@ -252,3 +252,24 @@ a { color: var(--cyan); }
 @media (prefers-reduced-motion: reduce) {
   .widget-move, .widget-enter-active, .widget-leave-active { transition: none; }
 }
+
+/* Friends */
+.friends-page { display: grid; gap: 1.25rem; max-width: 40rem; margin: 0 auto; }
+.friends-page h1, .friends-page h2 { margin: 0; }
+.friends-page .card { display: grid; gap: 0.75rem; }
+.people { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.people li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.people .person { flex: 1; font-weight: 600; text-decoration: none; }
+.people small { color: var(--muted); font-weight: 400; }
+.search input {
+  width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #ffffff26; border-radius: 0.5rem;
+  background: var(--bg); color: var(--text); font: inherit;
+}
+.badge {
+  display: inline-grid; place-items: center; min-width: 1.4em; height: 1.4em; margin-left: 0.3em; padding: 0 0.35em;
+  border-radius: 999px; background: var(--pink); color: var(--bg); font-size: 0.75em; font-weight: 700;
+}
+.confirm { text-align: left; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}

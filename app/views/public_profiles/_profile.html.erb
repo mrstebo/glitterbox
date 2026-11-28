@@ -3,6 +3,13 @@
   <header>
     <h1><%= profile.display_name %></h1>
     <p class="username">@<%= profile.username %></p>
+    <%# Just a link: profiles have no cookies, so the request itself happens on the app, after you confirm. %>
+    <% unless local_assigns[:preview] %>
+      <p class="add-friend">
+        <%= link_to "+ Add #{profile.display_name} as a friend",
+              ProfileHost.app_url(request, "/friend_requests/new?#{{ username: profile.username }.to_query}") %>
+      </p>
+    <% end %>
   </header>
 
   <div class="profile-sections">
