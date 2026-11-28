@@ -109,13 +109,66 @@ a { color: var(--cyan); }
 .editor .form { max-width: none; margin: 0; }
 
 .preview {
-  padding: 1.5rem;
-  border-radius: var(--radius);
-  background: #14002a;
-  border: 2px dashed var(--magenta);
-  font-family: "Comic Sans MS", "Comic Neue", system-ui, sans-serif;
+  position: sticky;
+  top: 1rem;
 }
 .preview-label { margin: 0 0 0.5rem; font: 600 0.75rem/1 ui-monospace, monospace; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
-.preview h2 { margin: 0; color: var(--magenta); font-size: 2rem; }
-.preview .username { margin: 0.25rem 0 1rem; color: var(--muted); }
-.preview .about { white-space: pre-line; overflow-wrap: anywhere; }
+/* The preview uses the real profile styles (profile.css); this just frames it. */
+.preview-page {
+  min-height: 0;
+  border-radius: var(--radius);
+  border: 1px solid #ffffff26;
+  overflow: hidden;
+}
+.preview-page .profile { padding: 1.5rem; }
+
+.theme {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid #ffffff26;
+  border-radius: var(--radius);
+}
+.theme legend { padding: 0 0.25rem; font-weight: 700; }
+.theme select {
+  padding: 0.5rem;
+  border: 1px solid #ffffff26;
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+.colours { display: flex; flex-wrap: wrap; gap: 1rem; }
+.colours label { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; }
+.colours input[type="color"] {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.15rem;
+  cursor: pointer;
+}
+
+.field-label { font-weight: 600; }
+.patterns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+}
+.pattern {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 400;
+  font-size: 0.85rem;
+  text-align: center;
+  cursor: pointer;
+}
+.pattern input { position: absolute; opacity: 0; pointer-events: none; }
+.swatch {
+  display: block;
+  min-height: 3.5rem;
+  border-radius: 0.5rem;
+  border: 2px solid transparent;
+}
+.pattern input:checked + .swatch { border-color: var(--cyan); box-shadow: 0 0 12px #00ffff66; }
+.pattern input:focus-visible + .swatch { outline: 2px solid var(--cyan); outline-offset: 2px; }

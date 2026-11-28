@@ -31,4 +31,23 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_profile_path
     assert_equal "StEbO", profiles(:one).reload.display_name
   end
+
+  test "update saves a theme" do
+    sign_in_as users(:one)
+
+    patch profile_path, params: { theme: { accent: "#00ffff", font: "impact", pattern: "glitter", css: "body { display: none }" } }
+
+    assert_redirected_to edit_profile_path
+    theme = profiles(:one).reload.theme
+    assert_equal [ "#00ffff", "impact", "glitter" ], [ theme.accent, theme.font, theme.pattern ]
+  end
+
+  test "update rejects a theme that isn't on the allowlist" do
+    sign_in_as users(:one)
+
+    patch profile_path, params: { theme: { pattern: "url(https://example.com/tracker.gif)" } }
+
+    assert_redirected_to edit_profile_path
+    assert_equal "plain", profiles(:one).reload.theme.pattern
+  end
 end
