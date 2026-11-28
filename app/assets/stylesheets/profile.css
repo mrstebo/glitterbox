@@ -1,0 +1,48 @@
+/* The default look for a public profile. People get to change all of this later. */
+:root {
+  --profile-background: #14002a;
+  --profile-text: #f4f0ff;
+  --profile-accent: #ff00ff;
+  --profile-font: "Comic Sans MS", "Comic Neue", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--profile-background);
+  color: var(--profile-text);
+  font-family: var(--profile-font);
+}
+
+.profile {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+
+.profile h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  color: var(--profile-accent);
+}
+
+.profile .username {
+  margin-top: 0.25rem;
+  opacity: 0.7;
+}
+
+.profile .about {
+  margin-top: 2rem;
+  padding: 1rem 1.25rem;
+  border: 2px dashed var(--profile-accent);
+  border-radius: 0.5rem;
+}
+
+.profile .about h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.profile .about p {
+  white-space: pre-line;
+}

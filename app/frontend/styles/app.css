@@ -1,0 +1,121 @@
+/* The app's own styles (not profiles). Plain CSS, with tokens on :root. */
+:root {
+  --bg: #0a0a0f;
+  --surface: #14141f;
+  --text: #e8e8f0;
+  --muted: #a0a0b8;
+  --magenta: #ff00ff;
+  --cyan: #00ffff;
+  --pink: #ff2a6d;
+  --radius: 0.75rem;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: var(--cyan); }
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid #ffffff14;
+}
+
+.site-header nav { display: flex; align-items: center; gap: 1rem; }
+
+.logo {
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: var(--magenta);
+  text-decoration: none;
+  text-shadow: 0 0 12px #ff00ff80;
+}
+.logo span { color: var(--cyan); text-shadow: 0 0 12px #00ffff80; }
+
+.site-main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.button, .link-button {
+  display: inline-block;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+}
+.button {
+  padding: 0.6rem 1.4rem;
+  background: var(--magenta);
+  color: var(--bg);
+  font-weight: 700;
+}
+.button:disabled { opacity: 0.5; cursor: default; }
+.link-button { padding: 0; background: none; color: var(--cyan); text-decoration: underline; }
+
+.flash { padding: 0.75rem 1rem; border-radius: var(--radius); }
+.flash.notice { background: #00ffff1a; border: 1px solid var(--cyan); }
+.flash.alert { background: #ff2a6d1a; border: 1px solid var(--pink); }
+
+.hero { text-align: center; padding: 4rem 0; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: 0 0 1rem; }
+.hero em { color: var(--magenta); font-style: normal; text-shadow: 0 0 16px #ff00ff80; }
+.hero p { max-width: 36rem; margin: 0 auto 2rem; color: var(--muted); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid #ffffff14;
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.form { display: grid; gap: 1rem; max-width: 28rem; margin: 0 auto; }
+.form h1 { margin: 0; }
+.form label { display: grid; gap: 0.35rem; font-weight: 600; }
+.form input, .form textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #ffffff26;
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+.form input:focus, .form textarea:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.form-footer { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.hint { color: var(--muted); font-weight: 400; }
+.error { color: var(--pink); font-weight: 400; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+
+.editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+.editor .form { max-width: none; margin: 0; }
+
+.preview {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: #14002a;
+  border: 2px dashed var(--magenta);
+  font-family: "Comic Sans MS", "Comic Neue", system-ui, sans-serif;
+}
+.preview-label { margin: 0 0 0.5rem; font: 600 0.75rem/1 ui-monospace, monospace; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.preview h2 { margin: 0; color: var(--magenta); font-size: 2rem; }
+.preview .username { margin: 0.25rem 0 1rem; color: var(--muted); }
+.preview .about { white-space: pre-line; overflow-wrap: anywhere; }

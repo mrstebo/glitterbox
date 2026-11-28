@@ -3,4 +3,11 @@ export type FlashData = {
   alert?: string
 }
 
-export type SharedProps = {}
+export type CurrentUser = {
+  email_address: string
+  username: string | null
+}
+
+export type SharedProps = {
+  current_user: CurrentUser | null
+}

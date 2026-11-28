@@ -1,0 +1,12 @@
+<main class="profile">
+  <header>
+    <h1><%= @profile.display_name %></h1>
+    <p class="username">@<%= @profile.username %></p>
+  </header>
+
+  <section class="about">
+    <h2>About me</h2>
+    <%# Escaped by ERB. Real HTML (sanitised) comes later in the series. %>
+    <p><%= @profile.about_me.presence || "#{@profile.display_name} hasn't written anything yet." %></p>
+  </section>
+</main>
