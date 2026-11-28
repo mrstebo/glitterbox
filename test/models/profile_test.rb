@@ -40,4 +40,30 @@ class ProfileTest < ActiveSupport::TestCase
     assert_not profile.update(theme: { accent: "red" })
     assert_includes profile.errors[:"theme.accent"], "Accent must be a colour like #ff00ff"
   end
+
+  test "moods come from the list" do
+    assert profiles(:one).tap { it.mood = "nostalgic" }.valid?
+    assert_not profiles(:one).tap { it.mood = "evil" }.valid?
+  end
+
+  test "interests keep only the known headings" do
+    profile = profiles(:one)
+    profile.interests = { "music" => " Emo ", "secret" => "nope" }
+
+    assert_equal "Emo", profile.interests["music"]
+    assert_not_includes profile.interests.keys, "secret"
+  end
+
+  test "interests have a length limit" do
+    profile = profiles(:one)
+    profile.interests = { "books" => "x" * 501 }
+
+    assert_not profile.valid?
+    assert profile.errors[:"interests.books"].any?
+  end
+
+  test "now playing has to be a link we recognise" do
+    assert profiles(:one).tap { it.now_playing_url = "https://youtu.be/dQw4w9WgXcQ" }.valid?
+    assert_not profiles(:one).tap { it.now_playing_url = "https://evil.example/song.mp3" }.valid?
+  end
 end
