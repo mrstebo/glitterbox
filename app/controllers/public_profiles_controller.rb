@@ -3,16 +3,17 @@
 class PublicProfilesController < ProfileHostController
   layout "profile"
 
-  # Profiles run no scripts at all, so the policy can say so. Even if something
-  # ever got past AboutMeSanitizer, the browser would refuse to run it.
+  # Profiles only run the platform's own widget script, from their own host, and
+  # never anything inline. So even if something got past AboutMeSanitizer, the
+  # browser would refuse to run it. The only frames allowed are the music players.
   content_security_policy do |policy|
     policy.default_src :none
-    policy.script_src :none
+    policy.script_src :self
     policy.style_src :self
     policy.img_src :https
     policy.connect_src
     policy.font_src
-    policy.frame_src
+    policy.frame_src(*NowPlaying::EMBED_ORIGINS)
     policy.form_action :none
     policy.base_uri :none
     policy.object_src :none
