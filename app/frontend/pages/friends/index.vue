@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 
 defineOptions({ layout: AppLayout })
 
-type Person = { username: string; display_name: string; profile_url: string }
+type Person = { username: string; display_name: string; profile_url: string; avatar_url: string | null }
 type FriendRequest = Person & { id: number }
 type SearchResult = Person & { status: 'friend' | 'requested' | 'asked_you' | 'none' }
 
@@ -45,6 +45,8 @@ const STATUS: Record<SearchResult['status'], string> = {
       <h2>Friend requests</h2>
       <ul class="people">
         <li v-for="person in incoming" :key="person.id">
+          <img v-if="person.avatar_url" :src="person.avatar_url" alt="" class="avatar" width="40" height="40" />
+          <span v-else class="avatar avatar-blank" aria-hidden="true">{{ person.display_name.charAt(0) }}</span>
           <a :href="person.profile_url" class="person">{{ person.display_name }} <small>@{{ person.username }}</small></a>
           <Link :href="`/friend_requests/${person.id}/accept`" method="post" as="button" class="button">Accept</Link>
           <Link :href="`/friend_requests/${person.id}/decline`" method="post" as="button" class="link-button">Decline</Link>
@@ -60,6 +62,8 @@ const STATUS: Record<SearchResult['status'], string> = {
       </label>
       <ul v-if="search_results?.length" class="people">
         <li v-for="person in search_results" :key="person.username">
+          <img v-if="person.avatar_url" :src="person.avatar_url" alt="" class="avatar" width="40" height="40" />
+          <span v-else class="avatar avatar-blank" aria-hidden="true">{{ person.display_name.charAt(0) }}</span>
           <a :href="person.profile_url" class="person">{{ person.display_name }} <small>@{{ person.username }}</small></a>
           <Link
             v-if="person.status === 'none'"
@@ -81,6 +85,8 @@ const STATUS: Record<SearchResult['status'], string> = {
       <h2>Your friends ({{ friends.length }})</h2>
       <ul class="people">
         <li v-for="person in friends" :key="person.username">
+          <img v-if="person.avatar_url" :src="person.avatar_url" alt="" class="avatar" width="40" height="40" />
+          <span v-else class="avatar avatar-blank" aria-hidden="true">{{ person.display_name.charAt(0) }}</span>
           <a :href="person.profile_url" class="person">{{ person.display_name }} <small>@{{ person.username }}</small></a>
           <Link :href="`/friends/${person.username}`" method="delete" as="button" class="link-button">Remove</Link>
         </li>
@@ -91,6 +97,8 @@ const STATUS: Record<SearchResult['status'], string> = {
       <h2>Waiting for an answer</h2>
       <ul class="people">
         <li v-for="person in outgoing" :key="person.id">
+          <img v-if="person.avatar_url" :src="person.avatar_url" alt="" class="avatar" width="40" height="40" />
+          <span v-else class="avatar avatar-blank" aria-hidden="true">{{ person.display_name.charAt(0) }}</span>
           <a :href="person.profile_url" class="person">{{ person.display_name }} <small>@{{ person.username }}</small></a>
           <Link :href="`/friend_requests/${person.id}`" method="delete" as="button" class="link-button">Cancel</Link>
         </li>

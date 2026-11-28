@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/AppLayout.vue'
 defineOptions({ layout: AppLayout })
 
 const props = defineProps<{
-  profile: { username: string; display_name: string; profile_url: string }
+  profile: { username: string; display_name: string; profile_url: string; avatar_url: string | null }
   status: 'you' | 'friend' | 'requested' | 'asked_you' | 'none'
 }>()
 
@@ -18,6 +18,7 @@ const form = useForm({ username: props.profile.username })
   <Head :title="`Add ${profile.display_name} as a friend`" />
 
   <div class="card form confirm">
+    <img v-if="profile.avatar_url" :src="profile.avatar_url" alt="" class="confirm-avatar" width="160" height="160" />
     <h1>Add {{ profile.display_name }} as a friend?</h1>
     <p>
       <a :href="profile.profile_url">@{{ profile.username }}</a> will get a friend request, and you'll be friends if

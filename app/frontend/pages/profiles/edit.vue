@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3'
-import { computed, onMounted, onWatcherCleanup, useTemplateRef, watch } from 'vue'
+import { Head, router, useForm, usePage } from '@inertiajs/vue3'
+import { computed, onMounted, onWatcherCleanup, ref, useTemplateRef, watch } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { contrastRatio } from '@/lib/contrast'
 import LayoutEditor, { type Layout } from '@/components/LayoutEditor.vue'
@@ -46,6 +46,7 @@ const props = defineProps<{
   patterns: Record<string, string>
   public_url: string
   preview_url: string
+  avatar_url: string | null
 }>()
 
 const form = useForm({
@@ -101,7 +102,7 @@ function refreshPreview() {
 }
 
 watch(
-  () => [form.display_name, form.about_me, form.theme, form.mood, form.interests, form.now_playing_url, form.layout, form.top_friend_usernames],
+  () => [form.display_name, form.about_me, form.theme, form.mood, form.interests, form.now_playing_url, form.layout, form.top_friend_usernames, props.avatar_url],
   () => {
     const timer = setTimeout(refreshPreview, 250)
     // If anything changes again before the timer fires, start again.
@@ -111,6 +112,25 @@ watch(
 )
 
 onMounted(refreshPreview)
+
+// The picture uploads on its own, straight away, rather than with the rest of the form.
+const page = usePage()
+const uploading = ref(false)
+
+function uploadAvatar(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  router.post('/profile/avatar', { avatar: file }, {
+    forceFormData: true,
+    preserveScroll: true,
+    onStart: () => (uploading.value = true),
+    onFinish: () => (uploading.value = false),
+  })
+}
+
+function removeAvatar() {
+  router.delete('/profile/avatar', { preserveScroll: true })
+}
 
 function resetTheme() {
   form.theme = { ...props.default_theme }
@@ -127,6 +147,20 @@ function submit() {
   <div class="editor">
     <form class="card form" @submit.prevent="submit">
       <h1>Edit your profile</h1>
+
+      <div class="avatar-upload">
+        <img v-if="avatar_url" :src="avatar_url" alt="Your profile picture" class="avatar" width="96" height="96" />
+        <span v-else class="avatar avatar-blank" aria-hidden="true">{{ form.display_name.charAt(0) || '?' }}</span>
+        <div class="avatar-actions">
+          <label class="button">
+            {{ uploading ? 'Uploading…' : avatar_url ? 'Change picture' : 'Add a picture' }}
+            <input type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden" :disabled="uploading" @change="uploadAvatar" />
+          </label>
+          <button v-if="avatar_url" type="button" class="link-button" @click="removeAvatar">Remove</button>
+          <small class="hint">JPEG, PNG or WebP, up to 5MB. We resize it and remove its hidden details (like where it was taken).</small>
+          <small v-for="message in page.props.errors?.avatar ?? []" :key="message" class="error">{{ message }}</small>
+        </div>
+      </div>
 
       <label>
         Display name

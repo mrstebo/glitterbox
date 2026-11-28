@@ -22,6 +22,7 @@ class ProfilesController < InertiaController
       fonts: ProfileTheme::FONTS,
       patterns: ProfileTheme::PATTERNS,
       public_url: ProfileHost.url(profile.username, request),
+      avatar_url: ProfileHost.avatar_url(profile, request),
       preview_url: ProfileHost.url(ProfileHost::PREVIEW, request)
     }
   end

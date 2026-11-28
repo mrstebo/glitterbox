@@ -11,7 +11,13 @@ class FriendRequestsController < InertiaController
   def new
     profile = Profile.find_by!(username: params[:username].to_s.downcase)
     render inertia: "friend_requests/new", props: {
-      profile: { username: profile.username, display_name: profile.display_name, profile_url: ProfileHost.url(profile.username, request) },
+      profile: {
+        username: profile.username,
+        display_name: profile.display_name,
+        profile_url: ProfileHost.url(profile.username, request),
+        # So you can see who you're adding.
+        avatar_url: ProfileHost.avatar_url(profile, request)
+      },
       status: status_with(profile)
     }
   end

@@ -24,6 +24,21 @@ class ProfilesTest < ApplicationSystemTestCase
     assert_text "Top 8 or nothing."
   end
 
+  test "adding a profile picture" do
+    sign_in_through_the_browser(users(:one))
+    visit_the_editor
+
+    attach_file "Add a picture", file_fixture("avatar.png").to_s, make_visible: true
+
+    assert_text "Profile picture updated."
+    assert_selector "img[alt='Your profile picture']"
+    within_preview { assert_selector "main.profile header img.avatar" }
+
+    visit profile_page_url("stebo")
+    assert_selector "main.profile header img.avatar"
+    assert_equal 400, evaluate_script("document.querySelector('main.profile header img.avatar').naturalWidth")
+  end
+
   test "theming your profile" do
     sign_in_through_the_browser(users(:one))
     visit_the_editor

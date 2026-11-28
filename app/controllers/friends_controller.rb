@@ -20,7 +20,12 @@ class FriendsController < InertiaController
     def me = Current.user.profile
 
     def person(profile)
-      { username: profile.username, display_name: profile.display_name, profile_url: ProfileHost.url(profile.username, request) }
+      {
+        username: profile.username,
+        display_name: profile.display_name,
+        profile_url: ProfileHost.url(profile.username, request),
+        avatar_url: ProfileHost.avatar_url(profile, request)
+      }
     end
 
     def request_props(friend_request, other)
