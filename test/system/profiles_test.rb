@@ -26,7 +26,7 @@ class ProfilesTest < ApplicationSystemTestCase
 
   test "theming your profile" do
     sign_in_through_the_browser(users(:one))
-    visit edit_profile_path
+    visit_the_editor
 
     find("label.pattern", text: "Glitter").click
     select "Typewriter", from: "Font"

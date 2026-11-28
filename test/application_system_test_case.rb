@@ -37,6 +37,14 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       "http://#{username}.glitterbox-profiles.test:#{Capybara.current_session.server.port}/"
     end
 
+    # Opens the editor and waits until it has settled: the first preview has
+    # loaded in its iframe. Typing any sooner can race the page starting up on a
+    # slow CI runner, and the text gets lost.
+    def visit_the_editor(display_name: "StEbO")
+      visit edit_profile_path
+      within_frame("preview") { assert_selector "h1", text: display_name }
+    end
+
     def sign_in_through_the_browser(user, password: "password")
       visit new_session_path
       fill_in "Email address", with: user.email_address

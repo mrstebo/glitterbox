@@ -40,7 +40,7 @@ class ProfileIsolationTest < ApplicationSystemTestCase
 
   test "the editor previews unsaved changes from the preview host" do
     sign_in_through_the_browser(users(:one))
-    visit edit_profile_path
+    visit_the_editor
 
     fill_in "Display name", with: "Not saved yet"
 
@@ -60,7 +60,7 @@ class ProfileIsolationTest < ApplicationSystemTestCase
 
   test "the preview can go full screen, at a real desktop width" do
     sign_in_through_the_browser(users(:one))
-    visit edit_profile_path
+    visit_the_editor
 
     click_button "Full screen"
     assert_selector ".preview-frame.is-full-screen"
@@ -72,7 +72,7 @@ class ProfileIsolationTest < ApplicationSystemTestCase
 
   test "changing the layout updates the preview" do
     sign_in_through_the_browser(users(:one))
-    visit edit_profile_path
+    visit_the_editor
 
     find("label.template", text: "Sidebar on the right").click
 
