@@ -23,6 +23,36 @@ daisy.update!(
   layout: { "template" => "sidebar-right", "sections" => { "main" => %w[about_me interests], "side" => %w[mood top_friends] } }
 )
 
+def attach_avatar(profile, filename)
+  return if profile.avatar.attached?
+
+  path = Rails.root.join("db/seeds/avatars", filename)
+  profile.avatar.attach(io: path.open, filename: filename, content_type: Marcel::MimeType.for(path))
+end
+
+attach_avatar(daisy, "daisy.jpg")
+
+# Some made-up people to be friends with in development. Their pictures are
+# drawings, not real people.
+if Rails.env.development?
+  [
+    { username: "gaz", display_name: "Gaz", mood: "chilled",
+      theme: { accent: "#ff9a3c", text: "#fff4e6", background: "#2a1405", font: "typewriter", pattern: "stripes" } },
+    { username: "becky", display_name: "Becky xox", mood: "hyper",
+      theme: { accent: "#ff5fa2", text: "#fff0f6", background: "#2b0a1e", font: "comic", pattern: "glitter" } },
+    { username: "sam", display_name: "Sam", mood: "curious",
+      theme: { accent: "#3ce7ff", text: "#eafcff", background: "#061a2b", font: "system", pattern: "sunset" } },
+    { username: "joey", display_name: "Joey!!", mood: "excited",
+      theme: { accent: "#9dff57", text: "#f4ffe9", background: "#0f2408", font: "rounded", pattern: "starfield" } }
+  ].each do |person|
+    profile = Profile.find_by(username: person[:username]) ||
+      User.create!(email_address: "#{person[:username]}@glitterbox.example", password: "password")
+          .create_profile!(username: person[:username], display_name: person[:display_name])
+    profile.update!(mood: person[:mood], theme: person[:theme])
+    attach_avatar(profile, "#{person[:username]}.png")
+  end
+end
+
 Profile.where.not(id: daisy.id).find_each do |profile|
   next if profile.friends_with?(daisy)
 
