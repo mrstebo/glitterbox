@@ -9,6 +9,9 @@ class FriendsTest < ApplicationSystemTestCase
     assert_text "Friend request sent to Tom."
 
     click_button "Sign out"
+    # Signing out is an Inertia request: wait for it to finish, or it can land
+    # after the next sign in and swap the session (and its CSRF token) under it.
+    assert_no_button "Sign out"
     sign_in_through_the_browser(users(:two))
     visit friends_path
     assert_selector ".badge", text: "1"
