@@ -6,7 +6,8 @@ services:
     build:
       context: .
       dockerfile: docker/dev.Dockerfile
-    command: bin/dev
+    # Clear a stale PID file left by a previous run, then start Rails and Vite.
+    command: sh -c "rm -f tmp/pids/server.pid && bin/dev"
     ports:
       - "3000:3000" # Rails
       - "3036:3036" # Vite (hot reloading)
