@@ -263,3 +263,43 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
+
+/* Profile pictures */
+.glitterbox-profile .profile > header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1.5rem;
+  align-items: center;
+}
+
+.glitterbox-profile .profile > header > :not(.avatar) {
+  grid-column: 2;
+}
+
+.glitterbox-profile .profile > header:not(:has(.avatar)) {
+  grid-template-columns: 1fr;
+}
+
+.glitterbox-profile .profile > header:not(:has(.avatar)) > * {
+  grid-column: 1;
+}
+
+.glitterbox-profile .avatar {
+  grid-row: 1 / span 3;
+  width: 160px;
+  height: 160px;
+  border: 3px solid var(--profile-accent);
+  border-radius: 0.75rem;
+  object-fit: cover;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--profile-accent) 60%, transparent);
+}
+
+.glitterbox-profile .top-friend .tile {
+  overflow: hidden;
+}
+
+.glitterbox-profile .top-friend .tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

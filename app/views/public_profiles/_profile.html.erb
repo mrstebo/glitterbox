@@ -1,6 +1,9 @@
 <% layout = profile.layout %>
 <main class="profile" data-layout="<%= layout.template %>">
   <header>
+    <% if (picture = avatar_path(profile)) %>
+      <%= image_tag picture, alt: "", class: "avatar", width: 160, height: 160 %>
+    <% end %>
     <h1><%= profile.display_name %></h1>
     <p class="username">@<%= profile.username %></p>
     <%# Just a link: profiles have no cookies, so the request itself happens on the app, after you confirm. %>

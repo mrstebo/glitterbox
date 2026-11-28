@@ -10,7 +10,13 @@
       <% friends.each do |friend| %>
         <li class="top-friend" data-friend="<%= friend.username %>">
           <%= link_to ProfileHost.url(friend.username, request) do %>
-            <span class="tile" aria-hidden="true"><%= friend.display_name.gsub(/[^[:alnum:]]/, "").first&.upcase || "?" %></span>
+            <span class="tile" aria-hidden="true">
+              <% if (picture = avatar_path(friend)) %>
+                <%= image_tag picture, alt: "", width: 120, height: 120 %>
+              <% else %>
+                <%= friend.display_name.gsub(/[^[:alnum:]]/, "").first&.upcase || "?" %>
+              <% end %>
+            </span>
             <span class="name"><%= friend.display_name %></span>
           <% end %>
         </li>

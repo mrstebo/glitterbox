@@ -43,6 +43,16 @@ class Profile < ApplicationRecord
   has_many :top_friend_mentions, class_name: "TopFriend", foreign_key: :friend_id, dependent: :delete_all
   has_many :top_friends, through: :top_friend_places, source: :friend
 
+  AVATAR_TYPES = %w[image/jpeg image/png image/webp].freeze
+  AVATAR_MAX_SIZE = 5.megabytes
+
+  # A square profile picture. Whatever's uploaded is decoded, resized and saved
+  # again as a brand new WebP. keep: :none matters: without it, libvips carries
+  # the original's metadata over, including a phone photo's GPS location.
+  has_one_attached :avatar do |attachable|
+    attachable.variant :square, resize_to_fill: [ 400, 400 ], format: :webp, saver: { keep: :none, quality: 85 }
+  end
+
   after_create :befriend_the_first_friend
   after_save :save_top_friends, if: -> { @top_friend_usernames }
 
@@ -61,6 +71,7 @@ class Profile < ApplicationRecord
   validate :interests_are_short_enough
   validate :now_playing_is_recognised
   validate :top_friends_are_friends, if: -> { @top_friend_usernames && persisted? }
+  validate :avatar_is_a_picture, if: -> { avatar.attached? }
 
   def to_param = username
 
@@ -126,6 +137,27 @@ class Profile < ApplicationRecord
       return if current.valid?
 
       current.errors.each { |error| errors.add(:"theme.#{error.attribute}", error.full_message) }
+    end
+
+    # The content type comes from the file's actual bytes (Active Storage sniffs
+    # them), not from its name or what the browser claimed.
+    def avatar_is_a_picture
+      if AVATAR_TYPES.exclude?(sniffed_avatar_type)
+        errors.add(:avatar, "needs to be a JPEG, PNG or WebP picture")
+      elsif avatar.blob.byte_size > AVATAR_MAX_SIZE
+        errors.add(:avatar, "needs to be smaller than #{AVATAR_MAX_SIZE / 1.megabyte}MB")
+      end
+    end
+
+    # Active Storage believes the browser's content type whenever the bytes don't
+    # match a known signature (plain text has none), so look at the bytes
+    # ourselves, and ignore the name and the declared type.
+    def sniffed_avatar_type
+      upload = attachment_changes["avatar"]&.attachable
+      io = upload.is_a?(Hash) ? upload[:io] : upload
+      return avatar.blob.content_type unless io.respond_to?(:read)
+
+      Marcel::MimeType.for(io).tap { io.rewind }
     end
 
     def befriend_the_first_friend

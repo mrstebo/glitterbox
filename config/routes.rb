@@ -3,11 +3,15 @@ Rails.application.routes.draw do
   constraints(ProfileHost::Preview) do
     post "/", to: "profile_previews#create", as: :profile_preview
     get "/theme.css", to: "themes#show"
+    get "/avatars/:username", to: "avatars#show"
   end
 
   constraints(ProfileHost) do
     get "/", to: "public_profiles#show", as: :profile_page
     get "/theme.css", to: "themes#show", as: :profile_theme
+    # Profile pictures are served from the profile hosts, so the profile's CSP
+    # can keep saying img-src 'self'.
+    get "/avatars/:username", to: "avatars#show", as: :avatar
   end
 
   # The app, on every other host.
@@ -17,7 +21,9 @@ Rails.application.routes.draw do
     resource :session
     resources :passwords, param: :token
     resource :registration, only: %i[ new create ]
-    resource :profile, only: %i[ edit update ]
+    resource :profile, only: %i[ edit update ] do
+      resource :avatar, only: %i[ create destroy ], module: :profiles
+    end
 
     # Friends: requests are sent, accepted and declined here, on the app, never on a profile host.
     resources :friends, only: %i[ index destroy ], param: :username

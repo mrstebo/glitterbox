@@ -20,6 +20,15 @@ module ProfilesHelper
     "/theme.css?#{query.to_query}"
   end
 
+  # The profile's picture on this profile host, or nil. In the editor's preview
+  # the profile isn't saved, so it uses the saved profile's picture.
+  def avatar_path(profile)
+    owner = profile.persisted? ? profile : Profile.find_by(username: profile.username)
+    return unless owner&.avatar&.attached?
+
+    "/avatars/#{owner.username}?v=#{owner.avatar.blob.id}"
+  end
+
   private
     # An invalid theme never gets this far, but if one ever did, the page uses
     # the default theme rather than printing it.

@@ -9,7 +9,7 @@ Rails.application.configure do
     policy.default_src :self
     policy.script_src :self
     policy.style_src :self
-    policy.img_src :self, :https, :data
+    policy.img_src :self, :https, :data, profiles
     policy.font_src :self, :data
     policy.connect_src :self
     policy.object_src :none

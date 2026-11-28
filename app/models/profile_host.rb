@@ -27,6 +27,13 @@ module ProfileHost
     "#{request.protocol}#{subdomain}.#{domain}#{port}#{path}"
   end
 
+  # A profile's picture, served from their own profile host (or nil).
+  def avatar_url(profile, request)
+    return unless profile.avatar.attached?
+
+    url(profile.username, request, "/avatars/#{profile.username}?v=#{profile.avatar.blob.id}")
+  end
+
   # A page on the app's own host (glitterbox.localhost), for links from a profile.
   def app_url(request, path = "/")
     port = [ 80, 443 ].include?(request.port) ? "" : ":#{request.port}"

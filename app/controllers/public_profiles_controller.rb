@@ -10,7 +10,7 @@ class PublicProfilesController < ProfileHostController
     policy.default_src :none
     policy.script_src :self
     policy.style_src :self
-    policy.img_src :https
+    policy.img_src :self, :https
     policy.connect_src
     policy.font_src
     policy.frame_src(*NowPlaying::EMBED_ORIGINS)
