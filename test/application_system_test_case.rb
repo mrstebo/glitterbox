@@ -57,7 +57,28 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     # slow CI runner, and the text gets lost.
     def visit_the_editor(display_name: "StEbO")
       visit edit_profile_path
-      within_frame("preview") { assert_selector "h1", text: display_name }
+      within_preview { assert_selector "h1", text: display_name }
+    end
+
+    # Looks inside the editor's preview. The preview reloads every time the form
+    # changes, and if that happens mid-check, Selenium's view of the frame goes
+    # stale. So keep trying (including the assertions) until it settles.
+    PREVIEW_RELOAD_ERRORS = [
+      Capybara::ExpectationNotMet,
+      Selenium::WebDriver::Error::UnknownError,
+      Selenium::WebDriver::Error::StaleElementReferenceError,
+      Selenium::WebDriver::Error::NoSuchFrameError
+    ].freeze
+
+    def within_preview(timeout: Capybara.default_max_wait_time, &block)
+      deadline = Time.now + timeout
+      begin
+        within_frame("preview", &block)
+      rescue *PREVIEW_RELOAD_ERRORS
+        raise if Time.now > deadline
+        sleep 0.1
+        retry
+      end
     end
 
     def sign_in_through_the_browser(user, password: "password")

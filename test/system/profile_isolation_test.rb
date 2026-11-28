@@ -44,7 +44,7 @@ class ProfileIsolationTest < ApplicationSystemTestCase
 
     fill_in "Display name", with: "Not saved yet"
 
-    within_frame("preview") { assert_selector "h1", text: "Not saved yet" }
+    within_preview { assert_selector "h1", text: "Not saved yet" }
     assert_equal "StEbO", profiles(:one).reload.display_name
   end
 
@@ -76,7 +76,7 @@ class ProfileIsolationTest < ApplicationSystemTestCase
 
     find("label.template", text: "Sidebar on the right").click
 
-    within_frame("preview") { assert_selector ".profile[data-layout=sidebar-right]" }
+    within_preview { assert_selector ".profile[data-layout=sidebar-right]" }
   end
 
   private

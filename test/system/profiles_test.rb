@@ -14,7 +14,7 @@ class ProfilesTest < ApplicationSystemTestCase
 
     fill_in "Display name", with: "~*~GlItTeRfAn~*~"
     fill_in "About me", with: "Top 8 or nothing."
-    within_frame("preview") { assert_text "~*~GlItTeRfAn~*~" }
+    within_preview { assert_text "~*~GlItTeRfAn~*~" }
     click_button "Save"
 
     assert_text "Profile saved."
@@ -30,7 +30,7 @@ class ProfilesTest < ApplicationSystemTestCase
 
     find("label.pattern", text: "Glitter").click
     select "Typewriter", from: "Font"
-    within_frame("preview") { assert_selector "body[data-pattern=glitter][data-font=typewriter]" }
+    within_preview { assert_selector "body[data-pattern=glitter][data-font=typewriter]" }
     click_button "Save"
     assert_text "Profile saved."
 
