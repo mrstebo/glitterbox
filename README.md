@@ -1,24 +1,34 @@
-# README
+# Glitterbox ✨
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+A profile platform as customisable as a 2006 MySpace page, without the 2006 security holes.
 
-Things you may want to cover:
+It's built in public alongside a blog series on [mrstebo.co.uk](https://www.mrstebo.co.uk/), starting with [Thanks for the Add](https://www.mrstebo.co.uk/myspace-profiles-and-msn-names/). Each post has a matching git tag (`post-1`, `post-2`, …) so you can see the code as it was at the time.
 
-* Ruby version
+**Stack:** Rails 8.1, Ruby 4.0, [Inertia Rails](https://inertia-rails.dev) with Vue 3 and TypeScript, Vite and SQLite.
 
-* System dependencies
+## Running it
 
-* Configuration
+All you need is Docker. Everything runs in containers through `bin/box`, which works like Laravel Sail's `./vendor/bin/sail`:
 
-* Database creation
+```sh
+bin/box setup     # install gems and packages, and prepare the database
+bin/box up        # start Rails and Vite (add -d to run in the background)
+```
 
-* Database initialization
+Then open http://glitterbox.localhost:3000.
 
-* How to run the test suite
+| Command | What it does |
+| --- | --- |
+| `bin/box up` / `bin/box down` | Start or stop everything |
+| `bin/box rails <args>` | Any Rails command, e.g. `bin/box rails g model Song` |
+| `bin/box test` | Run the unit and integration tests |
+| `bin/box rails test:system` | Run the browser tests (Chrome runs in the `selenium` container) |
+| `bin/box shell` | A shell inside the app container |
+| `bin/box <anything>` | Any other command, e.g. `bin/box npm run check` |
 
-* Services (job queues, cache servers, search engines, etc.)
+`bin/box` uses the running app container if there is one, and a throwaway one if not. You can also open the project in VS Code as a dev container, which uses the same `compose.yaml`.
 
-* Deployment instructions
+## How it's put together
 
-* ...
+- **The app** (sign up, sign in, the profile editor) is Inertia + Vue, in `app/frontend/pages`.
+- **Public profiles** (`/u/:username`) are plain Rails views with their own layout, and no Inertia or app JavaScript. Later on they move to their own origin.
