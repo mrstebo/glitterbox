@@ -84,7 +84,9 @@ a { color: var(--cyan); }
 .form { display: grid; gap: 1rem; max-width: 28rem; margin: 0 auto; }
 .form h1 { margin: 0; }
 .form label { display: grid; gap: 0.35rem; font-weight: 600; }
-.form input, .form textarea {
+/* Text-style fields fill the form. (Radios are hidden behind their swatches and tiles,
+   and "width: 100%" on an absolutely positioned radio is the width of the whole window.) */
+.form input:not([type="radio"], [type="checkbox"], [type="color"]), .form textarea {
   width: 100%;
   padding: 0.6rem 0.75rem;
   border: 1px solid #ffffff26;
@@ -117,7 +119,7 @@ a { color: var(--cyan); }
    width and scaled down to fit (see PreviewFrame.vue). */
 .preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
 .preview-devices { display: flex; gap: 0.25rem; }
-.preview-devices input { position: absolute; opacity: 0; pointer-events: none; }
+.preview-devices input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
 .preview-devices span {
   display: block; padding: 0.2rem 0.7rem; border: 1px solid #ffffff26; border-radius: 999px;
   font-size: 0.85rem; cursor: pointer;
@@ -173,6 +175,9 @@ a { color: var(--cyan); }
   width: 2.5rem;
   height: 2.5rem;
   padding: 0.15rem;
+  border: 1px solid #ffffff26;
+  border-radius: 0.5rem;
+  background: var(--bg);
   cursor: pointer;
 }
 
@@ -190,7 +195,7 @@ a { color: var(--cyan); }
   text-align: center;
   cursor: pointer;
 }
-.pattern input { position: absolute; opacity: 0; pointer-events: none; }
+.pattern input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
 .swatch {
   display: block;
   min-height: 3.5rem;
@@ -213,7 +218,7 @@ a { color: var(--cyan); }
 .layout-editor { display: grid; gap: 0.75rem; }
 .templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
 .template { display: grid; gap: 0.25rem; font-weight: 400; font-size: 0.85rem; text-align: center; cursor: pointer; }
-.template input { position: absolute; opacity: 0; pointer-events: none; }
+.template input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
 .template-diagram {
   display: grid; gap: 4px; height: 3rem; padding: 6px;
   border: 2px solid #ffffff26; border-radius: 0.5rem;

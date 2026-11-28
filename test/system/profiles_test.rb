@@ -37,4 +37,14 @@ class ProfilesTest < ApplicationSystemTestCase
     visit profile_page_url("stebo")
     assert_selector "body[data-pattern=glitter][data-font=typewriter]"
   end
+
+  test "the editor never scrolls sideways" do
+    # Hidden radio buttons once picked up the form's "width: 100%", and being
+    # absolutely positioned, that meant the width of the whole window.
+    sign_in_through_the_browser(users(:one))
+    visit_the_editor
+
+    assert_equal evaluate_script("document.documentElement.clientWidth"),
+      evaluate_script("document.documentElement.scrollWidth")
+  end
 end
