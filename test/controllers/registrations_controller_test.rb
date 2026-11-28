@@ -13,7 +13,9 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to edit_profile_path
     assert cookies[:session_id]
-    assert_equal "gaz", User.find_by!(email_address: "gaz@example.com").profile.username
+    profile = User.find_by!(email_address: "gaz@example.com").profile
+    assert_equal "gaz", profile.username
+    assert profile.friends_with?(profiles(:daisy)), "everyone's first friend is Daisy"
   end
 
   test "an invalid username sends you back to the form" do

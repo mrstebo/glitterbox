@@ -13,6 +13,9 @@ const user = computed(() => page.props.current_user)
     <nav>
       <template v-if="user">
         <Link href="/profile/edit">Edit profile</Link>
+        <Link href="/friends">
+          Friends<span v-if="page.props.friend_requests_count" class="badge">{{ page.props.friend_requests_count }}</span>
+        </Link>
         <a v-if="user.profile_url" :href="user.profile_url">View profile</a>
         <Link href="/session" method="delete" as="button" class="link-button">Sign out</Link>
       </template>

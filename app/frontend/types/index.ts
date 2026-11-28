@@ -12,4 +12,5 @@ export type CurrentUser = {
 export type SharedProps = {
   current_user: CurrentUser | null
   profile_domain: string
+  friend_requests_count: number
 }

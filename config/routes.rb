@@ -19,6 +19,15 @@ Rails.application.routes.draw do
     resource :registration, only: %i[ new create ]
     resource :profile, only: %i[ edit update ]
 
+    # Friends: requests are sent, accepted and declined here, on the app, never on a profile host.
+    resources :friends, only: %i[ index destroy ], param: :username
+    resources :friend_requests, only: %i[ new create destroy ] do
+      member do
+        post :accept
+        post :decline
+      end
+    end
+
     # Profiles used to live here. Send old links to their new home.
     get "u/:username", to: redirect { |params, request| ProfileHost.url(params[:username].downcase, request) }
 
