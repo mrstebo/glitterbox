@@ -43,12 +43,38 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "javascript:"
   end
 
-  test "profiles run no scripts and can't be framed" do
+  test "profiles only run the platform's own scripts, and can't be framed" do
     get "/"
 
     policy = response.headers["Content-Security-Policy"]
-    assert_includes policy, "script-src 'none'"
+    assert_includes policy, "script-src 'self';"
+    assert_not_includes policy, "unsafe-inline"
+    assert_includes policy, "frame-src https://www.youtube-nocookie.com https://open.spotify.com"
     assert_includes policy, "frame-ancestors 'none'"
     assert_includes policy, "form-action 'none'"
+  end
+
+  test "widgets are placed by the layout" do
+    profiles(:one).update!(
+      mood: "hyper",
+      interests: { "music" => "Pop punk" },
+      layout: { "template" => "sidebar-left", "sections" => { "side" => %w[mood], "main" => %w[interests about_me] } }
+    )
+
+    get "/"
+
+    assert_select ".profile[data-layout=sidebar-left]"
+    assert_select "[data-section=side] .mood", text: /hyper/
+    assert_select "[data-section=main] > section", count: 2
+    assert_select "[data-section=main] > section:first-child.interests dd", text: "Pop punk"
+  end
+
+  test "now playing starts as a plain link, with the player URL for the widget" do
+    profiles(:one).update!(now_playing_url: "https://youtu.be/dQw4w9WgXcQ")
+
+    get "/"
+
+    assert_select "now-playing[data-embed-url='https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'] a[href='https://www.youtube.com/watch?v=dQw4w9WgXcQ']"
+    assert_select "iframe", count: 0
   end
 end

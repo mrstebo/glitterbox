@@ -1,0 +1,9 @@
+<section class="widget about">
+  <h2>About me</h2>
+  <%# about_me is rendered as HTML after AboutMeSanitizer allowlists it. %>
+  <% if profile.about_me.present? %>
+    <%= AboutMeSanitizer.call(profile.about_me).html_safe %>
+  <% else %>
+    <p><%= profile.display_name %> hasn't written anything yet.</p>
+  <% end %>
+</section>

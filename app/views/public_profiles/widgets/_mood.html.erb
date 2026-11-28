@@ -1,0 +1,5 @@
+<% if profile.mood.present? %>
+  <section class="widget mood">
+    <p>Mood: <strong><%= profile.mood %></strong> <%= Profile::MOODS[profile.mood] %></p>
+  </section>
+<% end %>

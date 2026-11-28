@@ -1,0 +1,10 @@
+<% if (song = profile.now_playing) %>
+  <section class="widget now-playing">
+    <h2>Now playing</h2>
+    <%# Without JavaScript (or in the editor's sandboxed preview), this is just a link.
+        widgets.js turns it into a Play button, and only loads the player when it's pressed. %>
+    <%= tag.now_playing(data: { embed_url: song.embed_url, service: song.service }) do %>
+      <p>♫ <%= link_to "Listen on #{song.service}", song.link, rel: "nofollow noopener", target: "_blank" %></p>
+    <% end %>
+  </section>
+<% end %>

@@ -81,9 +81,14 @@
 
 /* The profile itself */
 .glitterbox-profile .profile {
+  container-type: inline-size;
   max-width: 40rem;
   margin: 0 auto;
   padding: 3rem 1rem;
+}
+
+.glitterbox-profile .profile:not([data-layout="single"]) {
+  max-width: 64rem;
 }
 
 .glitterbox-profile h1 {
@@ -98,24 +103,102 @@
   opacity: 0.7;
 }
 
-.glitterbox-profile .about {
-  margin-top: 2rem;
-  padding: 1rem 1.25rem;
-  border: 2px dashed var(--profile-accent);
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--profile-background) 85%, transparent);
-}
-
-.glitterbox-profile .about h2 {
-  margin-top: 0;
-  font-size: 1.1rem;
-}
-
 .glitterbox-profile a {
   color: var(--profile-accent);
 }
 
-.glitterbox-profile .about p {
-  white-space: pre-line;
+/* Layouts: sections stack on small screens, and sit side by side when there's room. */
+.glitterbox-profile .profile-sections,
+.glitterbox-profile .profile-section {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.glitterbox-profile .profile-sections {
+  margin-top: 2rem;
+}
+
+@container (min-width: 46rem) {
+  .glitterbox-profile .profile[data-layout="sidebar-left"] .profile-sections {
+    grid-template-columns: 17rem 1fr;
+  }
+
+  .glitterbox-profile .profile[data-layout="sidebar-right"] .profile-sections {
+    grid-template-columns: 1fr 17rem;
+  }
+}
+
+/* Widgets */
+.glitterbox-profile .widget {
+  padding: 1rem 1.25rem;
+  border: 2px dashed var(--profile-accent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--profile-background) 85%, transparent);
   overflow-wrap: anywhere;
+}
+
+.glitterbox-profile .widget h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.glitterbox-profile .widget p {
+  margin: 0;
+}
+
+.glitterbox-profile .about p {
+  margin: 0.5rem 0;
+  white-space: pre-line;
+}
+
+.glitterbox-profile .mood strong {
+  color: var(--profile-accent);
+}
+
+.glitterbox-profile .interests dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.glitterbox-profile .interests dt {
+  font-weight: 700;
+  color: var(--profile-accent);
+}
+
+.glitterbox-profile .interests dd {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.glitterbox-profile now-playing {
+  display: block;
+}
+
+.glitterbox-profile now-playing .play {
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--profile-accent);
+  color: var(--profile-background);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.glitterbox-profile now-playing iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 0.5rem;
+}
+
+.glitterbox-profile now-playing iframe[data-service="YouTube"] {
+  aspect-ratio: 16 / 9;
+}
+
+.glitterbox-profile now-playing iframe[data-service="Spotify"] {
+  height: 152px;
 }
