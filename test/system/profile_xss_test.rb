@@ -6,21 +6,22 @@ require "application_system_test_case"
 # is harmless: it sets a flag, or makes a read-only request for the viewer's own
 # data. Nothing touches another account, and no worm is involved.
 class ProfileXssTest < ApplicationSystemTestCase
-  test "a script in a profile runs on the page (this is the bug)" do
-    # A slash instead of a space gets the handler past the blocklist.
+  test "a script in a profile no longer runs" do
+    # The same handler that got past the blocklist, now removed by the allowlist.
     profiles(:one).update_column(:about_me, "<img src=x /onerror=\"window.__xssRan = true\">")
 
     visit public_profile_path("stebo")
 
-    assert evaluate_script("window.__xssRan === true"),
-      "the onerror handler should have run, showing the filter is bypassable"
+    assert_nil evaluate_script("window.__xssRan"),
+      "the onerror handler must not run once About me is sanitised"
   end
 
-  test "a script on a profile can read the signed-in viewer's own data" do
-    # The session cookie is httpOnly, so a script can't read it. But the browser
-    # still *sends* it on a same-origin request, so a profile's script can fetch
-    # an app page as the viewer and read what comes back. That's the first step
-    # of a Samy-style worm, and the reason same-origin user HTML is so dangerous.
+  test "same-origin requests still carry the viewer's session (why the next post matters)" do
+    # Sanitising stops script getting in through About me. But profiles still
+    # share the app's origin, so the browser sends the viewer's session cookie on
+    # same-origin requests. If any script ever did run here, it could act as the
+    # viewer. Giving profiles their own origin is the structural fix, in the next
+    # post. This uses the driver to make the request; nothing is injected.
     sign_in_through_the_browser(users(:one))
     visit public_profile_path("stebo")
 

@@ -12,7 +12,7 @@ class ProfilesController < InertiaController
   end
 
   def preview
-    render json: { html: AboutMeFilter.call(params[:about_me].to_s) }
+    render json: { html: AboutMeSanitizer.call(params[:about_me].to_s) }
   end
 
   def update
