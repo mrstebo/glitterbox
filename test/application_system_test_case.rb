@@ -27,6 +27,9 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   setup do
     Capybara.app_host = "http://glitterbox.test"
     Capybara.always_include_port = true
+    # GitHub's runners are slower than a laptop, and saving the editor's form
+    # (then reloading the page) can take more than Capybara's default 2 seconds.
+    Capybara.default_max_wait_time = 5
   end
 
   private
