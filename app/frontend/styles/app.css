@@ -113,15 +113,41 @@ a { color: var(--cyan); }
   top: 1rem;
 }
 .preview-label { margin: 0 0 0.5rem; font: 600 0.75rem/1 ui-monospace, monospace; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
-/* The preview is the real profile page, in an iframe. */
-.preview-frame {
-  display: block;
-  width: 100%;
-  height: 36rem;
+/* The preview is the real profile page, in an iframe, drawn at a real screen
+   width and scaled down to fit (see PreviewFrame.vue). */
+.preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+.preview-devices { display: flex; gap: 0.25rem; }
+.preview-devices input { position: absolute; opacity: 0; pointer-events: none; }
+.preview-devices span {
+  display: block; padding: 0.2rem 0.7rem; border: 1px solid #ffffff26; border-radius: 999px;
+  font-size: 0.85rem; cursor: pointer;
+}
+.preview-devices input:checked + span { border-color: var(--cyan); color: var(--cyan); }
+.preview-devices input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.preview-viewport {
+  position: relative;
+  overflow: hidden;
   border-radius: var(--radius);
   border: 1px solid #ffffff26;
   background: #14002a;
 }
+.preview-viewport iframe {
+  display: block;
+  border: 0;
+  transform-origin: top left;
+  background: #14002a;
+}
+/* Full screen: the preview covers the whole window, at real size where it fits. */
+.preview-frame.is-full-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: var(--bg);
+}
+.preview-frame.is-full-screen .preview-viewport { flex: 1; display: flex; justify-content: center; }
 
 .theme {
   display: grid;

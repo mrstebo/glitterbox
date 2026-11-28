@@ -58,6 +58,18 @@ class ProfileIsolationTest < ApplicationSystemTestCase
     assert_selector "now-playing iframe[src='https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ']"
   end
 
+  test "the preview can go full screen, at a real desktop width" do
+    sign_in_through_the_browser(users(:one))
+    visit edit_profile_path
+
+    click_button "Full screen"
+    assert_selector ".preview-frame.is-full-screen"
+    assert_operator evaluate_script("document.querySelector('.preview-viewport iframe').offsetWidth"), :>=, 1280
+
+    send_keys :escape
+    assert_no_selector ".preview-frame.is-full-screen"
+  end
+
   test "changing the layout updates the preview" do
     sign_in_through_the_browser(users(:one))
     visit edit_profile_path

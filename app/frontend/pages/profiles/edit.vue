@@ -4,6 +4,7 @@ import { computed, onMounted, onWatcherCleanup, useTemplateRef, watch } from 'vu
 import AppLayout from '@/layouts/AppLayout.vue'
 import { contrastRatio } from '@/lib/contrast'
 import LayoutEditor, { type Layout } from '@/components/LayoutEditor.vue'
+import PreviewFrame from '@/components/PreviewFrame.vue'
 
 defineOptions({ layout: AppLayout })
 
@@ -253,7 +254,7 @@ function submit() {
           :value="value"
         />
       </form>
-      <iframe name="preview" class="preview-frame" sandbox="" title="A preview of your profile" />
+      <PreviewFrame name="preview" title="A preview of your profile" />
     </aside>
   </div>
 </template>
