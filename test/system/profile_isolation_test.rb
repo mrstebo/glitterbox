@@ -1,55 +1,70 @@
 require "application_system_test_case"
 
-# Proves the blocklist filter from AboutMeFilter is unsafe: a benign marker runs
-# on the public profile page, and a page script can act as the signed-in viewer.
-# These tests pin the vulnerability so the fix is provably a fix. Everything here
-# is harmless: it sets a flag, or makes a read-only request for the viewer's own
-# data. Nothing touches another account, and no worm is involved.
-class ProfileXssTest < ApplicationSystemTestCase
-  test "a script in a profile no longer runs" do
-    # The same handler that got past the blocklist, now removed by the allowlist.
-    profiles(:one).update_column(:about_me, "<img src=x /onerror=\"window.__xssRan = true\">")
+# Profiles live on their own host with a strict Content Security Policy. These
+# check the layers in a real browser: the sanitiser, the CSP behind it, and the
+# app's cookies staying on the app's host. Everything here is harmless: the only
+# "script" sets a flag.
+class ProfileIsolationTest < ApplicationSystemTestCase
+  PROBE = "<img src=x /onerror=\"window.__xssRan = true\">".freeze
 
-    visit public_profile_path("stebo")
+  test "a script in About me doesn't run (the sanitiser)" do
+    profiles(:one).update_column(:about_me, PROBE)
 
-    assert_nil evaluate_script("window.__xssRan"),
-      "the onerror handler must not run once About me is sanitised"
+    visit profile_page_url("stebo")
+
+    assert_nil evaluate_script("window.__xssRan")
   end
 
-  test "same-origin requests still carry the viewer's session (why the next post matters)" do
-    # Sanitising stops script getting in through About me. But profiles still
-    # share the app's origin, so the browser sends the viewer's session cookie on
-    # same-origin requests. If any script ever did run here, it could act as the
-    # viewer. Giving profiles their own origin is the structural fix, in the next
-    # post. This uses the driver to make the request; nothing is injected.
+  test "even with a broken sanitiser, the CSP stops scripts running" do
+    profiles(:one).update_column(:about_me, PROBE)
+
+    with_a_broken_sanitizer do
+      visit profile_page_url("stebo")
+
+      assert_selector "img[onerror]", visible: :all # the handler really is on the page...
+      assert_nil evaluate_script("window.__xssRan") # ...but the browser won't run it
+    end
+  end
+
+  test "the app's cookies never reach a profile host" do
+    with_forgery_protection do
+      sign_in_through_the_browser(users(:one))
+      assert_not_empty page.driver.browser.manage.all_cookies, "signed in on the app host"
+
+      visit profile_page_url("stebo")
+
+      assert_empty page.driver.browser.manage.all_cookies, "no cookies at all on the profile host"
+      assert_equal "", evaluate_script("document.cookie")
+    end
+  end
+
+  test "the editor previews unsaved changes from the preview host" do
     sign_in_through_the_browser(users(:one))
-    visit public_profile_path("stebo")
+    visit edit_profile_path
 
-    page.driver.browser.manage.timeouts.script_timeout = 5
-    status, body = read_own_profile_from_the_page
+    fill_in "Display name", with: "Not saved yet"
 
-    assert_equal 200, status, "the fetch ran as the signed-in viewer"
-    assert_includes body, "about_me", "and returned the viewer's own profile data"
+    within_frame("preview") { assert_selector "h1", text: "Not saved yet" }
+    assert_equal "StEbO", profiles(:one).reload.display_name
   end
 
   private
-    def sign_in_through_the_browser(user)
-      visit new_session_path
-      fill_in "Email address", with: user.email_address
-      fill_in "Password", with: "password"
-      click_button "Sign in"
-      assert_button "Sign out"
+    # Pretend AboutMeSanitizer has a bug and lets everything through.
+    def with_a_broken_sanitizer
+      original = AboutMeSanitizer.method(:call)
+      AboutMeSanitizer.define_singleton_method(:call) { |html| html.to_s }
+      yield
+    ensure
+      AboutMeSanitizer.define_singleton_method(:call, original)
     end
 
-    # A read-only, same-origin GET for the viewer's own profile, run from the
-    # profile page. Deliberately not a write, and not against anyone else.
-    def read_own_profile_from_the_page
-      script = <<~JS
-        var done = arguments[0];
-        fetch('/profile/edit', { credentials: 'include' })
-          .then(function (r) { return r.text().then(function (t) { done([r.status, t]); }); })
-          .catch(function (e) { done([0, e.message]); });
-      JS
-      page.driver.browser.execute_async_script(script)
+    # Forgery protection is off in tests by default, which would hide the
+    # XSRF-TOKEN cookie inertia_rails sets when it's on.
+    def with_forgery_protection
+      original = ActionController::Base.allow_forgery_protection
+      ActionController::Base.allow_forgery_protection = true
+      yield
+    ensure
+      ActionController::Base.allow_forgery_protection = original
     end
 end

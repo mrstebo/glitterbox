@@ -14,31 +14,27 @@ class ProfilesTest < ApplicationSystemTestCase
 
     fill_in "Display name", with: "~*~GlItTeRfAn~*~"
     fill_in "About me", with: "Top 8 or nothing."
-    within(".preview") { assert_text "~*~GlItTeRfAn~*~" }
+    within_frame("preview") { assert_text "~*~GlItTeRfAn~*~" }
     click_button "Save"
 
     assert_text "Profile saved."
 
-    visit public_profile_path("glitterfan")
+    visit profile_page_url("glitterfan")
     assert_selector "h1", text: "~*~GlItTeRfAn~*~"
     assert_text "Top 8 or nothing."
   end
 
   test "theming your profile" do
-    visit new_session_path
-    fill_in "Email address", with: users(:one).email_address
-    fill_in "Password", with: "password"
-    click_button "Sign in"
-    assert_button "Sign out"
+    sign_in_through_the_browser(users(:one))
     visit edit_profile_path
 
     find("label.pattern", text: "Glitter").click
     select "Typewriter", from: "Font"
-    within(".preview") { assert_selector ".glitterbox-profile[data-pattern=glitter][data-font=typewriter]" }
+    within_frame("preview") { assert_selector "body[data-pattern=glitter][data-font=typewriter]" }
     click_button "Save"
     assert_text "Profile saved."
 
-    visit public_profile_path("stebo")
+    visit profile_page_url("stebo")
     assert_selector "body[data-pattern=glitter][data-font=typewriter]"
   end
 end

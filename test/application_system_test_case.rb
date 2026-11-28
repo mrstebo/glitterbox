@@ -2,6 +2,11 @@ require "test_helper"
 require_relative "support/capybara_chrome_cookies"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  # The app and the profiles live on different hosts (glitterbox.test and
+  # <username>.glitterbox-profiles.test). Chrome's host resolver rules send them
+  # all to the test server, wildcards included, so there's no DNS to set up.
+  HOST_RULES = "MAP glitterbox.test %<server>s, MAP *.glitterbox-profiles.test %<server>s"
+
   if ENV["CAPYBARA_SERVER_PORT"]
     # Running in Docker: the browser lives in the selenium container, and
     # reaches the app at http://rails:45678 (see the alias in compose.yaml).
@@ -10,8 +15,30 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ], options: {
       browser: :remote,
       url: "http://#{ENV["SELENIUM_HOST"]}:4444"
-    }
+    } do |options|
+      options.add_argument("--host-resolver-rules=#{format(HOST_RULES, server: "rails")}")
+    end
   else
-    driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
+    driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
+      options.add_argument("--host-resolver-rules=#{format(HOST_RULES, server: "127.0.0.1")}")
+    end
   end
+
+  setup do
+    Capybara.app_host = "http://glitterbox.test"
+    Capybara.always_include_port = true
+  end
+
+  private
+    def profile_page_url(username)
+      "http://#{username}.glitterbox-profiles.test:#{Capybara.current_session.server.port}/"
+    end
+
+    def sign_in_through_the_browser(user, password: "password")
+      visit new_session_path
+      fill_in "Email address", with: user.email_address
+      fill_in "Password", with: password
+      click_button "Sign in"
+      assert_button "Sign out"
+    end
 end

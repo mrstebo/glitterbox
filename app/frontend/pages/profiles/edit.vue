@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3'
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, onWatcherCleanup, useTemplateRef, watch } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { contrastRatio } from '@/lib/contrast'
 
@@ -27,6 +27,7 @@ const props = defineProps<{
   fonts: Record<string, string>
   patterns: Record<string, string>
   public_url: string
+  preview_url: string
 }>()
 
 const form = useForm({
@@ -57,29 +58,27 @@ const themeErrors = computed(() =>
     .flatMap(([, messages]) => messages ?? []),
 )
 
-// About me can hold HTML now, so the preview shows what the *server* makes of it
-// (see ProfilesController#preview). The editor never renders raw user input itself.
-const aboutMeHtml = ref('')
-let previewTimer: ReturnType<typeof setTimeout> | undefined
+// The preview is the real profile page, rendered by the preview host from the
+// unsaved form and shown in a sandboxed iframe. A hidden form posts into it, so
+// the editor never handles the HTML itself (and the preview gets the profile's
+// own Content Security Policy).
+const previewForm = useTemplateRef<HTMLFormElement>('previewForm')
 
-async function refreshPreview() {
-  const token = decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '')
-  const response = await fetch('/profile/preview', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
-    body: JSON.stringify({ about_me: form.about_me }),
-  })
-  if (response.ok) aboutMeHtml.value = (await response.json()).html
+function refreshPreview() {
+  previewForm.value?.requestSubmit()
 }
 
 watch(
-  () => form.about_me,
+  () => [form.display_name, form.about_me, form.theme],
   () => {
-    clearTimeout(previewTimer)
-    previewTimer = setTimeout(refreshPreview, 200)
+    const timer = setTimeout(refreshPreview, 250)
+    // If anything changes again before the timer fires, start again.
+    onWatcherCleanup(() => clearTimeout(timer))
   },
-  { immediate: true },
+  { deep: true },
 )
+
+onMounted(refreshPreview)
 
 function resetTheme() {
   form.theme = { ...props.default_theme }
@@ -160,26 +159,22 @@ function submit() {
       </div>
     </form>
 
-    <!-- The real profile markup and stylesheet, themed from the form as you go. -->
+    <!-- The real profile page, from the preview host, in a sandboxed iframe. -->
     <aside class="preview" aria-label="Preview">
       <p class="preview-label">Preview</p>
-      <div
-        class="glitterbox-profile preview-page"
-        :data-font="form.theme.font"
-        :data-pattern="form.theme.pattern"
-        :style="themeStyle"
-      >
-        <main class="profile">
-          <h1>{{ form.display_name || profile.username }}</h1>
-          <p class="username">@{{ profile.username }}</p>
-          <section class="about">
-            <h2>About me</h2>
-            <!-- Server-rendered HTML from /profile/preview, not raw input. See the post. -->
-            <div v-if="aboutMeHtml" v-html="aboutMeHtml" />
-            <p v-else>Nothing here yet.</p>
-          </section>
-        </main>
-      </div>
+      <form ref="previewForm" :action="preview_url" method="post" target="preview" hidden>
+        <input type="hidden" name="username" :value="profile.username" />
+        <input type="hidden" name="display_name" :value="form.display_name" />
+        <input type="hidden" name="about_me" :value="form.about_me" />
+        <input
+          v-for="(value, key) in form.theme"
+          :key="key"
+          type="hidden"
+          :name="`theme[${key}]`"
+          :value="value"
+        />
+      </form>
+      <iframe name="preview" class="preview-frame" sandbox="" title="A preview of your profile" />
     </aside>
   </div>
 </template>
