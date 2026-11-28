@@ -24,4 +24,20 @@ class ProfileTest < ActiveSupport::TestCase
   test "usernames are unique" do
     assert_not profile_with("STEBO").valid?
   end
+
+  test "changing one part of the theme keeps the rest" do
+    profile = profiles(:one)
+    profile.update!(theme: { accent: "#00ffff" })
+    profile.update!(theme: { pattern: "stripes" })
+
+    assert_equal "#00ffff", profile.reload.theme.accent
+    assert_equal "stripes", profile.theme.pattern
+  end
+
+  test "an invalid theme stops the profile saving" do
+    profile = profiles(:one)
+
+    assert_not profile.update(theme: { accent: "red" })
+    assert_includes profile.errors[:"theme.accent"], "Accent must be a colour like #ff00ff"
+  end
 end

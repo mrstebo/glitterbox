@@ -16,6 +16,27 @@ class Profile < ApplicationRecord
     exclusion: { in: RESERVED_USERNAMES, message: "is already taken" }
   validates :display_name, presence: true, length: { maximum: 40 }
   validates :about_me, length: { maximum: 5_000 }
+  validate :theme_is_valid
 
   def to_param = username
+
+  # The theme is stored as JSON, but always read and written as a ProfileTheme,
+  # so anything missing falls back to the defaults.
+  def theme
+    ProfileTheme.load(self[:theme])
+  end
+
+  # Merges with the current theme, so changing one value leaves the rest alone.
+  def theme=(values)
+    self[:theme] = ProfileTheme.load(theme.to_h.merge(values.to_h.stringify_keys)).to_h
+  end
+
+  private
+    # `theme` builds a new ProfileTheme each time, so validate and read the errors from the same one.
+    def theme_is_valid
+      current = theme
+      return if current.valid?
+
+      current.errors.each { |error| errors.add(:"theme.#{error.attribute}", error.full_message) }
+    end
 end
