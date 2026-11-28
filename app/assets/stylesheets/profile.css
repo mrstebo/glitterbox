@@ -1,48 +1,117 @@
-/* The default look for a public profile. People get to change all of this later. */
-:root {
-  --profile-background: #14002a;
-  --profile-text: #f4f0ff;
-  --profile-accent: #ff00ff;
-  --profile-font: "Comic Sans MS", "Comic Neue", system-ui, sans-serif;
+/*
+ * How a public profile looks.
+ *
+ * Everything is scoped to .glitterbox-profile, so the same styles can drive the
+ * public page and the live preview in the editor without leaking into the app.
+ * A theme only ever sets three colours (as custom properties) and picks a font
+ * and pattern by name (as data attributes). The CSS for those lives here.
+ */
+
+/* Typed tokens: if one is ever set to something that isn't a colour, the browser ignores it. */
+@property --profile-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff00ff;
 }
 
-body {
+@property --profile-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f4f0ff;
+}
+
+@property --profile-background {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #14002a;
+}
+
+.glitterbox-profile {
+  --profile-soft: color-mix(in srgb, var(--profile-accent) 30%, transparent);
+  --profile-font: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive;
+
   margin: 0;
   min-height: 100vh;
-  background: var(--profile-background);
+  background-color: var(--profile-background);
   color: var(--profile-text);
   font-family: var(--profile-font);
 }
 
-.profile {
+/* Fonts */
+.glitterbox-profile[data-font="comic"] { --profile-font: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive; }
+.glitterbox-profile[data-font="impact"] { --profile-font: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; }
+.glitterbox-profile[data-font="typewriter"] { --profile-font: "Courier New", Courier, ui-monospace, monospace; }
+.glitterbox-profile[data-font="serif"] { --profile-font: Georgia, "Times New Roman", serif; }
+.glitterbox-profile[data-font="rounded"] { --profile-font: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif; }
+.glitterbox-profile[data-font="system"] { --profile-font: system-ui, sans-serif; }
+
+/* Background patterns, all drawn with CSS: no images to host, moderate or track people with. */
+.glitterbox-profile[data-pattern="starfield"] {
+  background-image:
+    radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 60%, var(--profile-accent) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 45% 85%, #fff 0 0.8px, transparent 1.2px);
+  background-size: 140px 140px, 90px 90px, 55px 55px;
+}
+
+.glitterbox-profile[data-pattern="glitter"] {
+  background-image:
+    radial-gradient(var(--profile-accent) 0 1.5px, transparent 2.5px),
+    radial-gradient(#fff 0 1px, transparent 2px),
+    radial-gradient(var(--profile-soft) 0 3px, transparent 4px);
+  background-size: 26px 26px, 37px 37px, 61px 61px;
+  background-position: 0 0, 13px 19px, 30px 7px;
+}
+
+.glitterbox-profile[data-pattern="checkerboard"] {
+  background-image: conic-gradient(var(--profile-soft) 25%, transparent 0 50%, var(--profile-soft) 0 75%, transparent 0);
+  background-size: 48px 48px;
+}
+
+.glitterbox-profile[data-pattern="stripes"] {
+  background-image: repeating-linear-gradient(45deg, var(--profile-soft) 0 14px, transparent 14px 28px);
+}
+
+.glitterbox-profile[data-pattern="sunset"] {
+  background-image:
+    linear-gradient(transparent 55%, var(--profile-soft)),
+    repeating-linear-gradient(90deg, var(--profile-soft) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, var(--profile-soft) 0 1px, transparent 1px 64px);
+}
+
+/* The profile itself */
+.glitterbox-profile .profile {
   max-width: 40rem;
   margin: 0 auto;
   padding: 3rem 1rem;
 }
 
-.profile h1 {
+.glitterbox-profile h1 {
   margin: 0;
   font-size: 2.5rem;
   color: var(--profile-accent);
+  overflow-wrap: anywhere;
 }
 
-.profile .username {
+.glitterbox-profile .username {
   margin-top: 0.25rem;
   opacity: 0.7;
 }
 
-.profile .about {
+.glitterbox-profile .about {
   margin-top: 2rem;
   padding: 1rem 1.25rem;
   border: 2px dashed var(--profile-accent);
   border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--profile-background) 85%, transparent);
 }
 
-.profile .about h2 {
+.glitterbox-profile .about h2 {
   margin-top: 0;
   font-size: 1.1rem;
 }
 
-.profile .about p {
+.glitterbox-profile .about p {
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
