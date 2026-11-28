@@ -17,10 +17,12 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       url: "http://#{ENV["SELENIUM_HOST"]}:4444"
     } do |options|
       options.add_argument("--host-resolver-rules=#{format(HOST_RULES, server: "rails")}")
+      options.add_option("goog:loggingPrefs", { browser: "ALL" })
     end
   else
     driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
       options.add_argument("--host-resolver-rules=#{format(HOST_RULES, server: "127.0.0.1")}")
+      options.add_option("goog:loggingPrefs", { browser: "ALL" })
     end
   end
 
@@ -30,6 +32,19 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     # GitHub's runners are slower than a laptop, and saving the editor's form
     # (then reloading the page) can take more than Capybara's default 2 seconds.
     Capybara.default_max_wait_time = 5
+  end
+
+  # When a browser test fails, print what the browser logged (JavaScript errors,
+  # blocked requests). A failure screenshot shows *what* happened, this shows why.
+  def after_teardown
+    unless passed? || skipped?
+      logs = page.driver.browser.logs.get(:browser).map { |entry| "  [#{entry.level}] #{entry.message}" }
+      puts "\nBrowser console for #{name}:\n#{logs.presence&.join("\n") || "  (empty)"}"
+    end
+  rescue StandardError => error
+    puts "(couldn't read the browser console: #{error.message})"
+  ensure
+    super
   end
 
   private
