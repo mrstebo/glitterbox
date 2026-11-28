@@ -10,7 +10,29 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_185557) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_194701) do
+  create_table "friend_requests", force: :cascade do |t|
+    t.integer "requester_id", null: false
+    t.integer "recipient_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recipient_id"], name: "index_friend_requests_on_recipient_id"
+    t.index ["requester_id", "recipient_id"], name: "index_friend_requests_on_requester_id_and_recipient_id", unique: true
+    t.index ["requester_id"], name: "index_friend_requests_on_requester_id"
+    t.check_constraint "requester_id <> recipient_id", name: "friend_requests_not_yourself"
+  end
+
+  create_table "friendships", force: :cascade do |t|
+    t.integer "profile_id", null: false
+    t.integer "friend_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["friend_id"], name: "index_friendships_on_friend_id"
+    t.index ["profile_id", "friend_id"], name: "index_friendships_on_profile_id_and_friend_id", unique: true
+    t.index ["profile_id"], name: "index_friendships_on_profile_id"
+    t.check_constraint "profile_id <> friend_id", name: "friendships_not_yourself"
+  end
+
   create_table "profiles", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "username", null: false
@@ -36,6 +58,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_185557) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "top_friends", force: :cascade do |t|
+    t.integer "profile_id", null: false
+    t.integer "friend_id", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["friend_id"], name: "index_top_friends_on_friend_id"
+    t.index ["profile_id", "friend_id"], name: "index_top_friends_on_profile_id_and_friend_id", unique: true
+    t.index ["profile_id", "position"], name: "index_top_friends_on_profile_id_and_position", unique: true
+    t.index ["profile_id"], name: "index_top_friends_on_profile_id"
+    t.check_constraint "position BETWEEN 1 AND 8", name: "top_friends_position_range"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -44,6 +79,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_185557) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "friend_requests", "profiles", column: "recipient_id"
+  add_foreign_key "friend_requests", "profiles", column: "requester_id"
+  add_foreign_key "friendships", "profiles"
+  add_foreign_key "friendships", "profiles", column: "friend_id"
   add_foreign_key "profiles", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "top_friends", "profiles"
+  add_foreign_key "top_friends", "profiles", column: "friend_id"
 end

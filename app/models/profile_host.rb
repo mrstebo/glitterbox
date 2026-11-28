@@ -27,6 +27,12 @@ module ProfileHost
     "#{request.protocol}#{subdomain}.#{domain}#{port}#{path}"
   end
 
+  # A page on the app's own host (glitterbox.localhost), for links from a profile.
+  def app_url(request, path = "/")
+    port = [ 80, 443 ].include?(request.port) ? "" : ":#{request.port}"
+    "#{request.protocol}#{Rails.configuration.x.app_host}#{port}#{path}"
+  end
+
   # Routing constraint for the preview host.
   module Preview
     module_function

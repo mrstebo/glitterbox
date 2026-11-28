@@ -17,10 +17,11 @@ class ProfileLayout
     "mood" => "Mood",
     "about_me" => "About me",
     "interests" => "Interests",
-    "now_playing" => "Now playing"
+    "now_playing" => "Now playing",
+    "top_friends" => "Top 8"
   }.freeze
 
-  DEFAULT = { "template" => "single", "sections" => { "main" => %w[mood about_me interests now_playing] } }.freeze
+  DEFAULT = { "template" => "single", "sections" => { "main" => %w[mood about_me top_friends interests now_playing] } }.freeze
 
   attr_reader :template, :sections
 

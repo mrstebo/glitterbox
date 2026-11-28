@@ -26,7 +26,25 @@ class Profile < ApplicationRecord
     "books" => "Books"
   }.freeze
 
+  # Glitterbox's "Tom": everyone's first friend, and #1 in their Top 8.
+  FIRST_FRIEND = "daisy"
+
   belongs_to :user
+
+  # Friendships are stored in both directions, so remove both when a profile goes.
+  has_many :friendships, dependent: :delete_all
+  has_many :inverse_friendships, class_name: "Friendship", foreign_key: :friend_id, dependent: :delete_all
+  has_many :friends, through: :friendships
+
+  has_many :incoming_friend_requests, class_name: "FriendRequest", foreign_key: :recipient_id, dependent: :delete_all
+  has_many :outgoing_friend_requests, class_name: "FriendRequest", foreign_key: :requester_id, dependent: :delete_all
+
+  has_many :top_friend_places, -> { order(:position) }, class_name: "TopFriend", dependent: :delete_all
+  has_many :top_friend_mentions, class_name: "TopFriend", foreign_key: :friend_id, dependent: :delete_all
+  has_many :top_friends, through: :top_friend_places, source: :friend
+
+  after_create :befriend_the_first_friend
+  after_save :save_top_friends, if: -> { @top_friend_usernames }
 
   normalizes :username, with: ->(username) { username.strip.downcase }
   normalizes :display_name, with: ->(name) { name.strip }
@@ -42,12 +60,30 @@ class Profile < ApplicationRecord
   validates :mood, inclusion: { in: MOODS.keys, message: "isn't one of the moods" }, allow_blank: true
   validate :interests_are_short_enough
   validate :now_playing_is_recognised
+  validate :top_friends_are_friends, if: -> { @top_friend_usernames && persisted? }
 
   def to_param = username
 
   # The widget fields, as permitted parameters (used by the editor and the preview).
   def self.widget_params
-    [ :mood, :now_playing_url, { interests: INTERESTS.keys, layout: [ :template, { sections: ProfileLayout::SECTIONS.keys.index_with { [] } } ] } ]
+    [ :mood, :now_playing_url, { interests: INTERESTS.keys, top_friend_usernames: [], layout: [ :template, { sections: ProfileLayout::SECTIONS.keys.index_with { [] } } ] } ]
+  end
+
+  def friends_with?(other)
+    other.present? && friendships.exists?(friend: other)
+  end
+
+  # Replaces the Top 8 with these usernames, in this order. Saved with the profile.
+  def top_friend_usernames=(usernames)
+    @top_friend_usernames = Array(usernames).map { it.to_s.strip.downcase }.compact_blank.uniq
+  end
+
+  # The Top 8 to show: the one being edited (in the editor's preview), or the saved one.
+  def top_friends_for_display
+    return top_friends.to_a unless @top_friend_usernames
+
+    found = Profile.where(username: @top_friend_usernames).index_by(&:username)
+    @top_friend_usernames.filter_map { found[it] }.first(TopFriend::LIMIT)
   end
 
   # The theme is stored as JSON, but always read and written as a ProfileTheme,
@@ -90,6 +126,33 @@ class Profile < ApplicationRecord
       return if current.valid?
 
       current.errors.each { |error| errors.add(:"theme.#{error.attribute}", error.full_message) }
+    end
+
+    def befriend_the_first_friend
+      return if username == FIRST_FRIEND
+      return unless (first_friend = Profile.find_by(username: FIRST_FRIEND))
+
+      Friendship.create_between!(self, first_friend)
+      top_friend_places.create!(friend: first_friend, position: 1)
+    end
+
+    def top_friends_are_friends
+      if @top_friend_usernames.size > TopFriend::LIMIT
+        errors.add(:top_friend_usernames, "can only have #{TopFriend::LIMIT} people in it")
+      elsif (strangers = @top_friend_usernames - friends.pluck(:username)).any?
+        errors.add(:top_friend_usernames, "can only include your friends (#{strangers.join(", ")} isn't one yet)")
+      end
+    end
+
+    def save_top_friends
+      usernames = @top_friend_usernames
+      @top_friend_usernames = nil
+      found = friends.where(username: usernames).index_by(&:username)
+
+      top_friend_places.delete_all
+      usernames.filter_map { found[it] }.first(TopFriend::LIMIT).each.with_index(1) do |friend, position|
+        top_friend_places.create!(friend:, position:)
+      end
     end
 
     def interests_are_short_enough

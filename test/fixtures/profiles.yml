@@ -8,3 +8,9 @@ two:
   user: two
   username: tom
   display_name: Tom
+
+daisy:
+  user: daisy
+  username: daisy
+  display_name: Daisy
+  theme: {"accent":"#b37dff","text":"#f2fbff","background":"#0b3a45","font":"rounded","pattern":"starfield"}

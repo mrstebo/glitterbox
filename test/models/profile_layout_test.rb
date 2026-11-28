@@ -16,6 +16,6 @@ class ProfileLayoutTest < ActiveSupport::TestCase
     )
 
     assert_equal({ "main" => %w[about_me], "side" => %w[mood] }, layout.sections)
-    assert_equal %w[interests now_playing], layout.hidden
+    assert_equal %w[interests now_playing top_friends], layout.hidden
   end
 end

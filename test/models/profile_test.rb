@@ -66,4 +66,38 @@ class ProfileTest < ActiveSupport::TestCase
     assert profiles(:one).tap { it.now_playing_url = "https://youtu.be/dQw4w9WgXcQ" }.valid?
     assert_not profiles(:one).tap { it.now_playing_url = "https://evil.example/song.mp3" }.valid?
   end
+
+  test "new profiles start out friends with Daisy, at the top of their Top 8" do
+    user = User.create!(email_address: "new@example.com", password: "glitter123")
+    profile = user.create_profile!(username: "newbie", display_name: "Newbie")
+
+    assert profile.friends_with?(profiles(:daisy))
+    assert profiles(:daisy).friends_with?(profile)
+    assert_equal %w[daisy], profile.top_friends.pluck(:username)
+  end
+
+  test "the Top 8 can only hold friends, and only 8 of them" do
+    profile = profiles(:one)
+
+    assert_not profile.update(top_friend_usernames: %w[tom])
+    assert profile.errors[:top_friend_usernames].first.include?("tom")
+
+    Friendship.create_between!(profile, profiles(:two))
+    assert profile.update(top_friend_usernames: %w[tom])
+    assert_equal %w[tom], profile.top_friends.pluck(:username)
+
+    assert_not profile.update(top_friend_usernames: (1..9).map { "friend#{it}" })
+  end
+
+  test "the Top 8 keeps its order" do
+    profile = profiles(:one)
+    Friendship.create_between!(profile, profiles(:two))
+    Friendship.create_between!(profile, profiles(:daisy))
+
+    profile.update!(top_friend_usernames: %w[tom daisy])
+    assert_equal %w[tom daisy], profile.reload.top_friends.pluck(:username)
+
+    profile.update!(top_friend_usernames: %w[daisy tom])
+    assert_equal %w[daisy tom], profile.reload.top_friends.pluck(:username)
+  end
 end
