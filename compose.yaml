@@ -18,10 +18,13 @@ services:
     environment:
       SELENIUM_HOST: selenium
       CAPYBARA_SERVER_PORT: 45678
+      # The graph database: a read copy of the friendships (see FriendGraph).
+      NEO4J_URL: http://neo4j:glitterbox-dev@neo4j:7474
     tty: true
     stdin_open: true
     depends_on:
       - selenium
+      - neo4j
     networks:
       default:
         # The browser in the selenium container reaches the app by this name.
@@ -33,6 +36,21 @@ services:
     image: selenium/standalone-chromium
     shm_size: 2gb
 
+  # Neo4j, for questions about the friendship graph. SQL stays the source of
+  # truth; this is a copy, kept in step by background jobs.
+  # Its browser is at http://localhost:7474 (user neo4j, password glitterbox-dev).
+  neo4j:
+    image: neo4j:5.26.33-community
+    environment:
+      NEO4J_AUTH: neo4j/glitterbox-dev
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512M
+    ports:
+      - "7474:7474"
+    volumes:
+      - neo4j:/data
+
 volumes:
+  neo4j:
   bundle:
   node_modules:
