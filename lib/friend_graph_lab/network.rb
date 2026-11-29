@@ -32,6 +32,12 @@ class FriendGraphLab::Network
       Friendship.where(profile_id: slice).or(Friendship.where(friend_id: slice)).delete_all
       TopFriend.where(profile_id: slice).or(TopFriend.where(friend_id: slice)).delete_all
       FriendRequest.where(requester_id: slice).or(FriendRequest.where(recipient_id: slice)).delete_all
+      # Moderation: their cases (and everything on them), and reports they made.
+      cases = ModerationCase.where(profile_id: slice)
+      Report.where(moderation_case_id: cases.select(:id)).or(Report.where(reporter_id: slice)).delete_all
+      ModerationAction.where(moderation_case_id: cases.select(:id)).delete_all
+      Appeal.where(moderation_case_id: cases.select(:id)).delete_all
+      cases.delete_all
       # The pictures themselves are shared and kept for next time; only the links to them go.
       ActiveStorage::Attachment.where(record_type: "Profile", record_id: slice).delete_all
       Profile.where(id: slice).delete_all

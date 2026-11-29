@@ -13,7 +13,8 @@ namespace :moderation do
       TextCheckJob.perform_now(profile.id)
       print "\r#{n}/#{total}" if (n % 500).zero? || n == total
     end
-    puts "\n#{ModerationCase.waiting.count} waiting for a person, #{Profile.where.not(hidden_parts: []).count} profiles with something hidden."
+    hidden = Profile.pluck(:hidden_parts).count(&:present?) # JSON, so count in Ruby
+    puts "\n#{ModerationCase.waiting.count} waiting for a person, #{hidden} profiles with something hidden."
   end
 
   desc "Show what the classifier makes of some pictures and words: PICTURES=\"a.png|b.jpg\" WORDS=\"hi|ur an idiot\""

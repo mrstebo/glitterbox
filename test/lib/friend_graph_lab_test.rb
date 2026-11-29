@@ -67,6 +67,8 @@ class FriendGraphLabTest < ActiveSupport::TestCase
 
   test "removes the made-up network" do
     small_network(30, with_pictures: 0.5).generate!
+    someone = FriendGraphLab.members.first
+    someone.moderation_cases.create!(subject: "profile", source: "report").reports.create!(reporter: FriendGraphLab.members.last, reason: "spam")
     FriendGraphLab::Network.remove!
 
     assert_equal 0, FriendGraphLab.members.count

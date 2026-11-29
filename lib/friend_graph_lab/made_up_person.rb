@@ -82,6 +82,7 @@ class FriendGraphLab::MadeUpPerson
       values = { name: @name, username:, town: pick(WORDS[:towns]), band:, age: 14 + @random.rand(12), song: }
       html = [ pick(parts[:greetings]), pick(parts[:facts]) ]
       html << pick(parts[:quotes]) if chance(0.4)
+      html << pick(parts[:edgy]) if chance(0.05)
       html << pick(parts[:links]) if chance(0.4)
       html << pick(parts[:rules]) if chance(0.3)
       html << hack if chance(0.25)
