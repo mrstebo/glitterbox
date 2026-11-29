@@ -76,8 +76,15 @@ class DisplayNameTest < ActiveSupport::TestCase
   end
 
   test "there's a limit on how deep codes go, and how many animations there are" do
-    assert_equal "[s]deep", DisplayName.new("[b][i][u][s]deep").plain
-    assert_equal "a b c d [glow]e", DisplayName.new("[wave]a[/wave] [glow]b[/glow] [bounce]c[/bounce] [blink]d[/blink] [glow]e").plain
+    too_deep = DisplayName.new("[b][i][u][s][glow]deep")
+    assert_equal "[glow]deep", too_deep.plain
+    assert_includes too_deep.problems, "can only have codes 4 deep"
+
+    too_busy = DisplayName.new("[wave]a[/wave] [glow]b[/glow] [bounce]c[/bounce] [blink]d[/blink] [glow]e")
+    assert_equal "a b c d [glow]e", too_busy.plain
+    assert_includes too_busy.problems, "can only have 4 animations"
+
+    assert_empty DisplayName.new("[bounce][glow][wave=5][c=13]~*~StEbO~*~").problems
   end
 
   test "names are measured in characters as people see them" do

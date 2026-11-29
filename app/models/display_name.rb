@@ -19,7 +19,7 @@ class DisplayName
   ANIMATIONS = %w[wave rainbow glow bounce shake blink].freeze
   PER_LETTER = %w[wave rainbow].freeze # these move each letter on its own
 
-  MAX_DEPTH = 3
+  MAX_DEPTH = 4
   MAX_ANIMATIONS = 4
   MAX_DELAY = 20 # tenths of a second
   MAX_LETTERS = 40
@@ -71,6 +71,8 @@ class DisplayName
     letters = text.grapheme_clusters
     [
       ("can't be blank" if text.strip.empty?),
+      ("can only have codes #{MAX_DEPTH} deep" if @over_limits.include?(:depth)),
+      ("can only have #{MAX_ANIMATIONS} animations" if @over_limits.include?(:animations)),
       ("is too long (#{MAX_LETTERS} characters at most, not counting codes)" if letters.size > MAX_LETTERS),
       ("is too long (#{MAX_RAW} characters at most, including codes)" if raw.length > MAX_RAW),
       ("has too many accents piled on one character" if letters.any? { it.scan(/\p{M}/).size > MAX_MARKS }),
@@ -107,6 +109,7 @@ class DisplayName
 
     # A stack of open codes. Text goes into whichever is on top.
     def parse
+      @over_limits = Set.new
       root = { kind: :root, children: [] }
       stack = [ root ]
       animations = 0
@@ -125,11 +128,18 @@ class DisplayName
           else
             add_text(stack.last, match[0])
           end
-        elsif stack.size <= MAX_DEPTH && (kind = opening_kind(name, value)) &&
-            (!ANIMATIONS.include?(kind) || (animations += 1) <= MAX_ANIMATIONS)
-          stack << { kind:, value: kind == "colour" || ANIMATIONS.include?(kind) ? value.to_i : nil, children: [] }
-        else
+        elsif (kind = opening_kind(name, value)).nil?
           add_text(stack.last, match[0])
+        elsif stack.size > MAX_DEPTH
+          # Over a limit, a code is shown as text, and the name won't save
+          # (see #problems), so nobody's surprised by stray brackets.
+          @over_limits << :depth
+          add_text(stack.last, match[0])
+        elsif ANIMATIONS.include?(kind) && (animations += 1) > MAX_ANIMATIONS
+          @over_limits << :animations
+          add_text(stack.last, match[0])
+        else
+          stack << { kind:, value: kind == "colour" || ANIMATIONS.include?(kind) ? value.to_i : nil, children: [] }
         end
       end
       add_text(stack.last, raw[position..])
