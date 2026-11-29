@@ -5,8 +5,10 @@ class FriendsTest < ApplicationSystemTestCase
     sign_in_through_the_browser(users(:one))
     visit friends_path
     fill_in "Search by username", with: "to"
-    within(".people", text: "@tom") { click_button "Add friend" }
-    assert_text "Friend request sent to Tom."
+    assert_selector ".people", text: "@tom"
+    click_inertia_button wait_for: "Friend request sent to Tom." do
+      within(".people", text: "@tom") { click_button "Add friend" } if page.has_button?("Add friend", wait: 0.5)
+    end
 
     click_button "Sign out"
     # Signing out is an Inertia request: wait for it to finish, or it can land
@@ -15,8 +17,10 @@ class FriendsTest < ApplicationSystemTestCase
     sign_in_through_the_browser(users(:two))
     visit friends_path
     assert_selector ".badge", text: "1"
-    within(".people", text: "@stebo") { click_button "Accept" }
-    assert_text "You and StEbO are friends now!"
+    click_inertia_button wait_for: "You and StEbO are friends now!" do
+      within(".people", text: "@stebo") { click_button "Accept" } if page.has_button?("Accept", wait: 0.5)
+    end
+    assert_text "Your friends (1)"
 
     assert profiles(:one).friends_with?(profiles(:two))
   end
@@ -29,8 +33,9 @@ class FriendsTest < ApplicationSystemTestCase
 
     assert_selector "h1", text: "Add Tom as a friend?"
     assert_equal "glitterbox.test", URI(current_url).host
-    click_button "Send friend request"
-    assert_text "Friend request sent to Tom."
+    click_inertia_button wait_for: "Friend request sent to Tom." do
+      click_button "Send friend request" if page.has_button?("Send friend request", wait: 0.5)
+    end
   end
 
   test "your Top 8 shows on your profile, in your friends' colours" do

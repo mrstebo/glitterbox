@@ -32,6 +32,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     # GitHub's runners are slower than a laptop, and saving the editor's form
     # (then reloading the page) can take more than Capybara's default 2 seconds.
     Capybara.default_max_wait_time = 5
+    # Drain logs from earlier tests in this browser session so a failure dump
+    # only shows what *this* test logged.
+    page.driver.browser.logs.get(:browser)
+  rescue StandardError
+    # No browser yet (or the driver doesn't expose logs) — fine.
   end
 
   # When a browser test fails, print what the browser logged (JavaScript errors,
@@ -78,6 +83,21 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       rescue *PREVIEW_RELOAD_ERRORS
         raise if Time.now > deadline
         sleep 0.1
+        retry
+      end
+    end
+
+    # Inertia Link/button handlers only fire once Vue has hydrated. On a slow CI
+    # runner the markup (and Capybara's click) can land before that, so the click
+    # is a no-op. Keep trying the click (the block) until the expected page text
+    # appears. The wait is always page-scoped — don't wrap this in `within`.
+    def click_inertia_button(wait_for:, timeout: Capybara.default_max_wait_time, &click)
+      deadline = Time.now + timeout
+      begin
+        click.call
+        assert_text wait_for, wait: 1
+      rescue Minitest::Assertion, Capybara::ElementNotFound
+        raise if Time.now > deadline
         retry
       end
     end
