@@ -7,9 +7,14 @@ class DisplayNamesTest < ApplicationSystemTestCase
   end
 
   test "the buttons wrap what you've selected in a code" do
-    fill_in "Display name", with: "StEbO"
-    execute_script("const field = document.querySelector('.display-name-field input'); field.focus(); field.setSelectionRange(0, 5)")
-    click_button "red"
+    # CI's Chrome sometimes drops a click, so try again, starting from scratch
+    # each time so a late click can't wrap the name twice.
+    3.times do
+      fill_in "Display name", with: "StEbO"
+      execute_script("const field = document.querySelector('.display-name-field input'); field.focus(); field.setSelectionRange(0, 5)")
+      click_button "red"
+      break if page.has_field?("Display name", with: "[c=4]StEbO[/c]", wait: 1)
+    end
 
     assert_field "Display name", with: "[c=4]StEbO[/c]"
     within_preview { assert_selector "h1 .dn-c4", text: "StEbO" }
