@@ -9,6 +9,7 @@ class Friendship < ApplicationRecord
     transaction do
       create!(profile: one, friend: other)
       create!(profile: other, friend: one)
+      copy_to_the_graph(one, other)
     end
   end
 
@@ -17,6 +18,14 @@ class Friendship < ApplicationRecord
     transaction do
       where(profile: one, friend: other).or(where(profile: other, friend: one)).delete_all
       TopFriend.where(profile: one, friend: other).or(TopFriend.where(profile: other, friend: one)).delete_all
+      copy_to_the_graph(one, other)
     end
+  end
+
+  # Tell Neo4j once the transaction has committed, so the job sees the new
+  # rows (and isn't sent at all if it rolls back). delete_all skips model
+  # callbacks, so after_commit on this model would never hear about removals.
+  def self.copy_to_the_graph(one, other)
+    ActiveRecord.after_all_transactions_commit { FriendGraphSyncJob.perform_later(one.id, other.id) }
   end
 end

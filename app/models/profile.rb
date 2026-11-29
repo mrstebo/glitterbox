@@ -55,6 +55,10 @@ class Profile < ApplicationRecord
 
   after_create :befriend_the_first_friend
   after_save :save_top_friends, if: -> { @top_friend_usernames }
+  # Keep the profile's node in the graph database (see FriendGraph) up to date.
+  after_create_commit :copy_to_the_graph
+  after_update_commit :copy_to_the_graph, if: :saved_change_to_username?
+  after_destroy_commit :copy_to_the_graph
 
   normalizes :username, with: ->(username) { username.strip.downcase }
   normalizes :display_name, with: ->(name) { name.strip }
@@ -158,6 +162,10 @@ class Profile < ApplicationRecord
       return avatar.blob.content_type unless io.respond_to?(:read)
 
       Marcel::MimeType.for(io).tap { io.rewind }
+    end
+
+    def copy_to_the_graph
+      FriendGraphSyncJob.perform_later(id)
     end
 
     def befriend_the_first_friend
