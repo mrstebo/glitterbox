@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { RichName } from '@/types/display-name'
-import { Head, router, useForm, usePage } from '@inertiajs/vue3'
+import { Head, router, useForm, usePage, usePoll } from '@inertiajs/vue3'
 import { computed, onMounted, onWatcherCleanup, ref, useTemplateRef, watch } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { contrastRatio } from '@/lib/contrast'
@@ -8,6 +8,7 @@ import LayoutEditor, { type Layout } from '@/components/LayoutEditor.vue'
 import PreviewFrame from '@/components/PreviewFrame.vue'
 import TopFriendsPicker from '@/components/TopFriendsPicker.vue'
 import DisplayNameField from '@/components/DisplayNameField.vue'
+import ModerationNotices, { type Notice } from '@/components/ModerationNotices.vue'
 
 defineOptions({ layout: AppLayout })
 
@@ -49,7 +50,17 @@ const props = defineProps<{
   public_url: string
   preview_url: string
   avatar_url: string | null
+  moderation: { picture: 'checking' | 'waiting' | null; notices: Notice[] }
 }>()
+
+// While a new picture is being checked, ask for its status every couple of
+// seconds (just these two props), so it appears as soon as it's approved.
+const poll = usePoll(2000, { only: ['moderation', 'avatar_url'] }, { autoStart: false })
+watch(
+  () => props.moderation.picture,
+  (status) => (status === 'checking' ? poll.start() : poll.stop()),
+  { immediate: true },
+)
 
 const form = useForm({
   display_name: props.profile.display_name,
@@ -150,6 +161,8 @@ function submit() {
     <form class="card form" @submit.prevent="submit">
       <h1>Edit your profile</h1>
 
+      <ModerationNotices :notices="moderation.notices" />
+
       <div class="avatar-upload">
         <img v-if="avatar_url" :src="avatar_url" alt="Your profile picture" class="avatar" width="96" height="96" />
         <span v-else class="avatar avatar-blank" aria-hidden="true">{{ profile.username.charAt(0).toUpperCase() }}</span>
@@ -160,6 +173,10 @@ function submit() {
           </label>
           <button v-if="avatar_url" type="button" class="link-button" @click="removeAvatar">Remove</button>
           <small class="hint">JPEG, PNG or WebP, up to 5MB. We resize it and remove its hidden details (like where it was taken).</small>
+          <small v-if="moderation.picture === 'checking'" class="hint picture-status">⏳ Checking your new picture…</small>
+          <small v-else-if="moderation.picture === 'waiting'" class="hint picture-status">
+            👀 A person is going to look at your new picture before it goes up. Until then, everyone sees your old one.
+          </small>
           <small v-for="message in page.props.errors?.avatar ?? []" :key="message" class="error">{{ message }}</small>
         </div>
       </div>

@@ -23,7 +23,8 @@ class ProfilesController < InertiaController
       patterns: ProfileTheme::PATTERNS,
       public_url: ProfileHost.url(profile.username, request),
       avatar_url: ProfileHost.avatar_url(profile, request),
-      preview_url: ProfileHost.url(ProfileHost::PREVIEW, request)
+      preview_url: ProfileHost.url(ProfileHost::PREVIEW, request),
+      moderation: moderation_props
     }
   end
 
@@ -38,6 +39,49 @@ class ProfilesController < InertiaController
   private
     def profile
       @profile ||= Current.user.profile
+    end
+
+    MODERATED_PARTS = {
+      "avatar" => "Your profile picture",
+      "about_me" => "Your About me",
+      "display_name" => "Your display name (people see your username instead)",
+      "interests" => "Your interests",
+      "profile" => "Your profile is suspended"
+    }.freeze
+
+    # What's happened to your profile, so it's never a mystery: your new
+    # picture's status, and anything hidden, with why, and an appeal button.
+    def moderation_props
+      cases = profile.moderation_cases.includes(:appeal, :actions).order(:created_at)
+      pending = profile.pending_avatar.attached? && profile.pending_avatar.blob.id
+      picture = if pending
+        cases.any? { it.waiting? && it.blob_id == pending } ? "waiting" : "checking"
+      end
+
+      notices = cases.group_by { part_of(it) }.filter_map do |part, part_cases|
+        kase = part_cases.last
+        next unless %w[hidden suspended].include?(kase.outcome) || kase.appeal
+        next if kase.outcome == "approved" && kase.appeal.nil?
+
+        {
+          case_id: kase.id,
+          what: MODERATED_PARTS.fetch(part, "Part of your profile"),
+          reason: kase.reason,
+          appealable: kase.appealable?,
+          appeal: kase.appeal && (kase.appeal.decided_at ? kase.appeal.outcome : "waiting")
+        }
+      end
+
+      { picture:, notices: }
+    end
+
+    # Which part of the profile a case is about. A report is about the whole
+    # profile, so it's whatever the moderator hid.
+    def part_of(kase)
+      return kase.subject unless kase.subject == "profile"
+
+      action = kase.actions.last&.action.to_s
+      action == "suspend" ? "profile" : action.delete_prefix("hide_").presence || "profile"
     end
 
     def profile_params

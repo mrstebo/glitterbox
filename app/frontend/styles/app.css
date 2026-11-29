@@ -311,3 +311,30 @@ a { color: var(--cyan); }
   background: var(--surface); color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer;
 }
 .name-styles button:hover, .name-styles button:focus-visible { border-color: var(--cyan); }
+
+/* Reports and moderation */
+.report-form fieldset { display: grid; gap: 0.4rem; border: 1px solid #ffffff26; border-radius: 0.6rem; padding: 0.75rem 1rem; }
+.report-form legend { font-weight: 600; padding: 0 0.3rem; }
+.choice { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; }
+.moderation-page { display: grid; gap: 1.25rem; max-width: 46rem; margin: 0 auto; }
+.moderation-page h1 { margin: 0; }
+.moderation-case { display: grid; gap: 0.75rem; }
+.moderation-case header { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.case-subject { font-weight: 700; font-size: 1.1rem; }
+.badge.appeal { background: var(--cyan); }
+.case-person { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; font-weight: 600; }
+.case-person .avatar { width: 40px; height: 40px; }
+.case-picture { width: 200px; height: 200px; object-fit: cover; border-radius: 0.6rem; border: 2px solid #ffffff26; }
+.case-text { margin: 0; padding: 0.75rem 1rem; border-left: 3px solid var(--magenta); background: #ffffff0d; border-radius: 0.5rem; overflow-wrap: anywhere; }
+.case-scores { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.75rem; margin: 0; font-size: 0.9rem; }
+.case-scores dt { color: var(--muted); }
+.case-scores dd { margin: 0; display: flex; gap: 0.5rem; align-items: center; }
+.case-scores meter { width: 10rem; }
+.case-reports, .case-history { margin: 0; padding-left: 1.2rem; font-size: 0.9rem; }
+.case-history { color: var(--muted); }
+.case-appeal { padding: 0.75rem 1rem; border: 1px solid var(--cyan); border-radius: 0.5rem; }
+.case-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.moderation-notice { display: grid; gap: 0.4rem; padding: 0.75rem 1rem; border: 1px solid var(--pink); border-radius: 0.6rem; background: #ff2a6d14; }
+.moderation-notice p { margin: 0; }
+.appeal-form { display: grid; gap: 0.5rem; }
+.picture-status { color: var(--cyan); }
