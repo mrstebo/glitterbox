@@ -7,6 +7,17 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # all to the test server, wildcards included, so there's no DNS to set up.
   HOST_RULES = "MAP glitterbox.test %<server>s, MAP *.glitterbox-profiles.test %<server>s"
 
+  # Google Chrome's password manager offers to save passwords after you sign in,
+  # and warns about leaked ones ("password" is very leaked). Its pop-ups take
+  # the browser's attention, so the next clicks on the page silently go nowhere.
+  # Chromium doesn't have those Google features, which is why only CI failed.
+  def self.quiet_chrome(options)
+    options.add_preference("credentials_enable_service", false)
+    options.add_preference("profile.password_manager_enabled", false)
+    options.add_preference("profile.password_manager_leak_detection", false)
+    options.add_argument("--disable-features=PasswordLeakDetection,PasswordCheck,PasswordManagerOnboarding")
+  end
+
   if ENV["CAPYBARA_SERVER_PORT"]
     # Running in Docker: the browser lives in the selenium container, and
     # reaches the app at http://rails:45678 (see the alias in compose.yaml).
@@ -18,11 +29,13 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     } do |options|
       options.add_argument("--host-resolver-rules=#{format(HOST_RULES, server: "rails")}")
       options.add_option("goog:loggingPrefs", { browser: "ALL" })
+      quiet_chrome(options)
     end
   else
     driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
       options.add_argument("--host-resolver-rules=#{format(HOST_RULES, server: "127.0.0.1")}")
       options.add_option("goog:loggingPrefs", { browser: "ALL" })
+      quiet_chrome(options)
     end
   end
 
