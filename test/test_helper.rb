@@ -13,6 +13,11 @@ module ActiveSupport
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
 
+    # Tests that use Neo4j label their nodes TestProfile, and each worker gets
+    # its own label, so they never touch development's nodes or each other's.
+    FriendGraph::Neo4j.label = "TestProfile"
+    parallelize_setup { |worker| FriendGraph::Neo4j.label = "TestProfile#{worker}" }
+
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
