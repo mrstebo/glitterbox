@@ -59,6 +59,23 @@ if Rails.env.development?
   [ %w[gaz becky], %w[gaz sam], %w[becky sam], %w[sam joey] ].each do |one, other|
     Friendship.create_between!(people[one], people[other]) unless people[one].friends_with?(people[other])
   end
+
+  # Moderation: a moderator (Stebo, if you've signed up as him, and a
+  # made-up one), and a few things waiting in the queue.
+  User.joins(:profile).where(profiles: { username: "stebo" }).update_all(moderator: true)
+  mod = User.find_or_create_by!(email_address: "mod@glitterbox.example") { it.password = "password" }
+  mod.update!(moderator: true)
+  mod.profile || mod.create_profile!(username: "glitter-mod", display_name: "Glitter Mod")
+
+  if ModerationCase.none?
+    sam = people["sam"]
+    kase = sam.moderation_cases.create!(subject: "profile", source: "report")
+    kase.reports.create!(reporter: people["gaz"], reason: "spam", note: "He keeps sending everyone his mixtape")
+    kase.reports.create!(reporter: people["becky"], reason: "spam", note: "MIXTAPE. AGAIN.")
+    # Words the classifier will have opinions about, checked like any others.
+    people["joey"].update!(about_me: "this band is sick!! seeing them on friday 🎸")
+    people["becky"].update!(interests: people["becky"].interests.merge("general" => "my brother is such an idiot lol"))
+  end
 end
 
 Profile.where.not(id: daisy.id).find_each do |profile|

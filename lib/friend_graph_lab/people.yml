@@ -151,6 +151,11 @@ about_me:
     - "<p>%{age}, %{town}, and probably listening to %{band} right now.</p>"
     - "<ul><li>best friend: my dog</li><li>worst enemy: maths</li><li>fave colour: <b>all of them</b></li></ul>"
     - "<p>i spend way 2 much time on here. and on MSN. and on here again.</p>"
+    # Things real teenagers write, which a classifier might get wrong (or right)
+    - "<p>omg i could kill for a pizza rn</p>"
+    - "<p>my brother is such an idiot lol</p>"
+    - "<p>this band is sick!! seeing them on friday</p>"
+    - "<p>ur all losers jk ♥</p>"
   rules:
     - "<h3>rules 4 my page</h3><ol><li>no chain letters</li><li>no drama</li><li>if ur not in my top 8 don't take it personally</li></ol>"
     - "<p><u>top 8 is in no particular order</u> (it's in a very particular order)</p>"
