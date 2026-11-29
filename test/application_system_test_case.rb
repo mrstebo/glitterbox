@@ -45,6 +45,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     puts "(couldn't read the browser console: #{error.message})"
   ensure
     super
+    # Experiment: a brand new browser for every test.
+    Capybara.current_session.quit if ENV["FRESH_BROWSER"]
   end
 
   private
