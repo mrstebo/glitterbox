@@ -3,9 +3,9 @@
 class AvatarsController < ProfileHostController
   def show
     profile = Profile.find_by!(username: params[:username].to_s.downcase)
-    raise ActiveRecord::RecordNotFound unless profile.avatar.attached?
+    avatar = profile.visible_avatar or raise ActiveRecord::RecordNotFound
 
-    picture = profile.avatar.variant(:square).processed
+    picture = avatar.variant(:square).processed
     # The URL includes ?v=<blob id>, so a new picture gets a new URL and this can be cached for a long time.
     expires_in 1.year, public: true
     send_data picture.download, type: "image/webp", disposition: "inline"

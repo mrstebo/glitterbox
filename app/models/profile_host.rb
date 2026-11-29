@@ -29,9 +29,9 @@ module ProfileHost
 
   # A profile's picture, served from their own profile host (or nil).
   def avatar_url(profile, request)
-    return unless profile.avatar.attached?
+    return unless (avatar = profile.visible_avatar)
 
-    url(profile.username, request, "/avatars/#{profile.username}?v=#{profile.avatar.blob.id}")
+    url(profile.username, request, "/avatars/#{profile.username}?v=#{avatar.blob.id}")
   end
 
   # A page on the app's own host (glitterbox.localhost), for links from a profile.

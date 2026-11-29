@@ -24,9 +24,9 @@ module ProfilesHelper
   # the profile isn't saved, so it uses the saved profile's picture.
   def avatar_path(profile)
     owner = profile.persisted? ? profile : Profile.find_by(username: profile.username)
-    return unless owner&.avatar&.attached?
+    return unless (avatar = owner&.visible_avatar)
 
-    "/avatars/#{owner.username}?v=#{owner.avatar.blob.id}"
+    "/avatars/#{owner.username}?v=#{avatar.blob.id}"
   end
 
   private
