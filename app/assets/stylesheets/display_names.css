@@ -121,21 +121,23 @@
 /*
  * Animations. Each one starts after its delay ([wave=5] is 0.5s), and
  * per-letter ones ([wave], [rainbow]) stagger their letters by position.
+ * Their lengths all fit into 4 seconds, so a name with several of them still
+ * repeats cleanly.
  * Codes inside a delayed one, with no delay of their own, wait for it too.
  */
 .dn-anim { display: inline-block; animation-delay: var(--delay, 0s); }
 .dn-ch { display: inline-block; white-space: pre; }
-.dn-wave .dn-ch { animation: dn-wave 1.4s ease-in-out infinite; }
-.dn-rainbow .dn-ch { animation: dn-rainbow 3s linear infinite; }
+.dn-wave .dn-ch { animation: dn-wave 1s ease-in-out infinite; }
+.dn-rainbow .dn-ch { animation: dn-rainbow 4s linear infinite; }
 .dn-wave .dn-rainbow .dn-ch, .dn-rainbow .dn-wave .dn-ch {
-  animation: dn-wave 1.4s ease-in-out infinite, dn-rainbow 3s linear infinite; /* both at once */
+  animation: dn-wave 1s ease-in-out infinite, dn-rainbow 4s linear infinite; /* both at once */
 }
 .dn-wave .dn-ch, .dn-rainbow .dn-ch { animation-delay: calc(var(--delay, 0s) + var(--ch) * 0.08s); }
 .dn-glow { animation: dn-glow 2s ease-in-out infinite var(--delay, 0s); }
-.dn-bounce { animation: dn-bounce 1.6s ease-in-out infinite var(--delay, 0s); }
+.dn-bounce { animation: dn-bounce 2s ease-in-out infinite var(--delay, 0s); }
 .dn-shake { animation: dn-shake 4s linear infinite var(--delay, 0s); }
 /* Slow on purpose: nothing here flashes more than three times a second. */
-.dn-blink { animation: dn-blink 1.6s ease-in-out infinite var(--delay, 0s); }
+.dn-blink { animation: dn-blink 2s ease-in-out infinite var(--delay, 0s); }
 
 .dn-delay-1 { --delay: 0.1s; }
 .dn-delay-2 { --delay: 0.2s; }
