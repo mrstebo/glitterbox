@@ -23,20 +23,26 @@ class ClickDebugTest < ApplicationSystemTestCase
   10.times do |n|
     test "confirm flow #{n}" do
       start = Rails.root.join("log/test.log").size
+      t = Time.now
       sign_in_through_the_browser(users(:one))
+      puts "\n[#{n}] signed in after #{(Time.now - t).round(2)}s"
       visit profile_page_url("tom")
       puts "\n[#{n}] link: #{probe("a", "Add Tom")}"
+      clicked = Time.now
       click_link "+ Add Tom as a friend"
       begin
-        assert_selector "h1", text: "Add Tom as a friend?"
+        assert_selector "h1", text: "Add Tom as a friend?", wait: 30
+        puts "[#{n}] confirm page after #{(Time.now - clicked).round(2)}s"
       rescue Minitest::Assertion
         puts "[#{n}] LINK FAILED url=#{current_url}\n#{server_log(start)}"
         raise
       end
       puts "[#{n}] button: #{probe("button", "Send friend request")}"
+      clicked = Time.now
       click_button "Send friend request"
       begin
-        assert_text "Friend request sent to Tom."
+        assert_text "Friend request sent to Tom.", wait: 30
+        puts "[#{n}] sent after #{(Time.now - clicked).round(2)}s"
       rescue Minitest::Assertion
         puts "[#{n}] BUTTON FAILED url=#{current_url}\n#{server_log(start)}"
         raise
