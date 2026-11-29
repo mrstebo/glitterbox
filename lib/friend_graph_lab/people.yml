@@ -74,6 +74,21 @@ display_name_styles:
   - "%{alternating}"
   - "%{upper} <3"
   - "%{name} (taken)"
+  # Messenger Plus! codes (see DisplayName)
+  - "[c=13]~*~[/c]%{name}[c=13]~*~[/c]"
+  - "[rainbow]%{name}[/rainbow]"
+  - "[c=4]%{name}[/c=12]"
+  - "[c=13]%{alternating}[/c=11]"
+  - "[glow][c=11]%{name}[/c][/glow]"
+  - "[wave][b]%{alternating}[/b][/wave]"
+  - "[b]xXx[/b] [c=6]%{name}[/c=13] [b]xXx[/b]"
+  - "[bounce=5]★[/bounce] %{name} [bounce=8]★[/bounce]"
+  - "[c=9]%{name}[/c] [blink]<3[/blink]"
+  - "[shake]%{upper}!!![/shake]"
+  - "[glow][wave=3][c=7]%{name}[/c=8][/wave][/glow] ✨"
+  - "[i][c=14]%{name}[/c][/i] [s]emo[/s] [u]indie[/u]"
+  # Someone who didn't have Plus!, so it shows exactly as typed
+  - "[c=99]%{name}[/c] (no Plus! lol)"
 hacked_display_names:
   - "<script>alert('hi')</script>"
   - "<b>%{name}</b>"
