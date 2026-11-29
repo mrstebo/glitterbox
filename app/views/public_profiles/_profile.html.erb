@@ -12,6 +12,10 @@
         <%= link_to "+ Add #{profile.display_name_text} as a friend",
               ProfileHost.app_url(request, "/friend_requests/new?#{{ username: profile.username }.to_query}") %>
       </p>
+      <%# Also just a link: reporting happens on the app, where you're signed in. %>
+      <p class="report">
+        <%= link_to "Report this profile", ProfileHost.app_url(request, "/reports/new?#{{ username: profile.username }.to_query}") %>
+      </p>
     <% end %>
   </header>
 

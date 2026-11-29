@@ -1,7 +1,9 @@
 <section class="widget about">
   <h2>About me</h2>
   <%# about_me is rendered as HTML after AboutMeSanitizer allowlists it. %>
-  <% if profile.about_me.present? %>
+  <% if profile.hidden?(:about_me) %>
+    <p class="moderated">Hidden by Glitterbox's moderators.</p>
+  <% elsif profile.about_me.present? %>
     <%= AboutMeSanitizer.call(profile.about_me).html_safe %>
   <% else %>
     <p><%= display_name_tag(profile) %> hasn't written anything yet.</p>

@@ -1,5 +1,5 @@
 <% interests = profile.interests.compact_blank %>
-<% if interests.any? %>
+<% if interests.any? && !profile.hidden?(:interests) %>
   <section class="widget interests">
     <h2><%= display_name_tag(profile) %>'s Interests</h2>
     <dl>

@@ -34,6 +34,19 @@ Rails.application.routes.draw do
       end
     end
 
+    # Reporting a profile, and moderating (see ModerationCase).
+    resources :reports, only: %i[ new create ]
+    resources :appeals, only: :create
+    namespace :moderation do
+      root "cases#index"
+      resources :cases, only: [] do
+        member do
+          post :decision
+          get :picture
+        end
+      end
+    end
+
     # Profiles used to live here. Send old links to their new home.
     get "u/:username", to: redirect { |params, request| ProfileHost.url(params[:username].downcase, request) }
 

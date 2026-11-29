@@ -111,13 +111,4 @@ class FriendRequestsControllerTest < ActionDispatch::IntegrationTest
     post "/friend_requests", params: { username: "tom" }
     assert_response :not_found
   end
-
-  private
-    def with_forgery_protection
-      original = ActionController::Base.allow_forgery_protection
-      ActionController::Base.allow_forgery_protection = true
-      yield
-    ensure
-      ActionController::Base.allow_forgery_protection = original
-    end
 end
