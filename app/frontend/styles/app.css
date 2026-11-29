@@ -346,7 +346,7 @@ a { color: var(--cyan); }
 .home-section { display: grid; gap: 1rem; }
 .home-section header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .home-section h2 { margin: 0; }
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 1rem; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1rem; }
 .profile-card {
   display: grid; justify-items: center; align-content: start; gap: 0.35rem;
   padding: 1rem 0.75rem; border-radius: 0.9rem; text-align: center; text-decoration: none;
@@ -360,12 +360,15 @@ a { color: var(--cyan); }
 .card-username { font-size: 0.8rem; opacity: 0.75; }
 .card-extras { display: flex; gap: 0.4rem; align-items: center; justify-content: center; min-height: 1.2rem; }
 .card-extras small { font-size: 0.75rem; opacity: 0.75; }
-/* Shuffling: new cards fade in, old ones fade out, and the rest slide to their new places. */
-.card-move, .card-enter-active, .card-leave-active { transition: transform 0.35s ease, opacity 0.35s ease; }
-.card-enter-from, .card-leave-to { opacity: 0; transform: scale(0.9); }
-.card-leave-active { position: absolute; }
+/* Shuffling: the old dozen fades out, then the new one deals itself in, card by card. */
+.shuffle-leave-active { transition: opacity 0.2s ease, transform 0.2s ease; }
+.shuffle-leave-to { opacity: 0; transform: scale(0.97); }
+.shuffle-enter-active { transition: opacity 0.1s; }
+.shuffle-enter-from { opacity: 0; }
+.shuffle-enter-active .profile-card { animation: deal-in 0.35s ease both; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes deal-in { from { opacity: 0; transform: translateY(12px) scale(0.92); } }
 @media (prefers-reduced-motion: reduce) {
-  .card-move, .card-enter-active, .card-leave-active, .profile-card { transition: none; }
+  .shuffle-leave-active, .shuffle-enter-active, .shuffle-enter-active .profile-card, .profile-card { transition: none; animation: none; }
 }
 .form label.checkbox { display: flex; gap: 0.6rem; align-items: center; }
 .home-hint { margin-top: -0.6rem; }

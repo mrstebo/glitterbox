@@ -58,9 +58,13 @@ const ago = (iso: string) => {
         <h2>Have a look around</h2>
         <button type="button" class="button" :disabled="shuffling" @click="shuffle">🔀 Shuffle</button>
       </header>
-      <TransitionGroup tag="div" name="card" class="card-grid">
-        <ProfileCard v-for="card in random" :key="card.username" :card="card" />
-      </TransitionGroup>
+      <!-- A shuffle swaps the whole dozen, so fade the old set out, then bring the new
+           one in, each card a moment after the one before (its --i is its position). -->
+      <Transition name="shuffle" mode="out-in">
+        <div :key="random.map((card) => card.username).join()" class="card-grid">
+          <ProfileCard v-for="(card, index) in random" :key="card.username" :card="card" :style="{ '--i': index }" />
+        </div>
+      </Transition>
       <p v-if="!random.length" class="hint">Nobody's sharing their profile yet. Yours could be the first!</p>
     </section>
 
