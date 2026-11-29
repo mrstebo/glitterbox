@@ -5,7 +5,10 @@ class FriendsController < InertiaController
       outgoing: me.outgoing_friend_requests.includes(:recipient).map { request_props(it, it.recipient) },
       friends: me.friends.order(:username).map { person(it) },
       # Only loaded when the search box asks for it, with a partial reload.
-      search_results: InertiaRails.optional { search(params[:q].to_s) }
+      search_results: InertiaRails.optional { search(params[:q].to_s) },
+      # Friends of friends. Inertia sends the page without them, then asks for
+      # them straight away, so a slow graph query doesn't hold the page up.
+      suggestions: InertiaRails.defer { suggestions }
     }
   end
 
@@ -30,6 +33,15 @@ class FriendsController < InertiaController
 
     def request_props(friend_request, other)
       person(other).merge(id: friend_request.id)
+    end
+
+    def suggestions
+      FriendGraph.suggestions(me).map do |suggestion|
+        person(suggestion.profile).merge(
+          mutual_count: suggestion.mutual_count,
+          mutual_friends: suggestion.mutual_friends.map(&:display_name)
+        )
+      end
     end
 
     def search(query)

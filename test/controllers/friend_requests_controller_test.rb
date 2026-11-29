@@ -17,6 +17,27 @@ class FriendRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "the confirm page says how you're connected, once it has loaded" do
+    sign_in_as users(:one)
+    gaz = User.create!(email_address: "gaz@example.com", password: "glitter123").create_profile!(username: "gaz", display_name: "Gaz")
+    Friendship.create_between!(@stebo, @tom)
+    Friendship.create_between!(@tom, gaz)
+
+    get new_friend_request_path(username: "gaz"), headers: inertia_partial("friend_requests/new", "connection")
+
+    assert_equal({ "steps" => 2, "through" => [ "Tom" ] }, response.parsed_body.dig("props", "connection"))
+  end
+
+  test "Daisy doesn't count as a connection" do
+    sign_in_as users(:one)
+    Friendship.create_between!(@stebo, profiles(:daisy))
+    Friendship.create_between!(@tom, profiles(:daisy))
+
+    get new_friend_request_path(username: "tom"), headers: inertia_partial("friend_requests/new", "connection")
+
+    assert_nil response.parsed_body.dig("props", "connection")
+  end
+
   test "sending a request" do
     sign_in_as users(:one)
 

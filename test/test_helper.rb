@@ -2,6 +2,7 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
+require_relative "test_helpers/inertia_test_helper"
 
 # Build the frontend once, before the tests fork into parallel workers. Otherwise
 # every worker notices the build is stale and tries to rebuild it at the same

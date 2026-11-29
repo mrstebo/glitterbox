@@ -52,4 +52,20 @@ class FriendsTest < ApplicationSystemTestCase
     tile = find(".top-friend[data-friend=daisy] .tile")
     assert_match(/rgba?\(11, 58, 69/, tile.style("background-color")["background-color"])
   end
+
+  test "people you may know, and how you know them" do
+    gaz = User.create!(email_address: "gaz@example.com", password: "glitter123").create_profile!(username: "gaz", display_name: "Gaz")
+    Friendship.create_between!(profiles(:one), profiles(:two))
+    Friendship.create_between!(profiles(:two), gaz)
+    sign_in_through_the_browser(users(:one))
+
+    visit new_friend_request_path(username: "gaz")
+    assert_selector ".connection", text: "You → Tom → Gaz"
+
+    visit friends_path
+    assert_selector ".people", text: "1 friend in common: Tom"
+    click_until wait_for: "Friend request sent to Gaz." do
+      within(".people li", text: "@gaz") { click_button "Add friend" } if page.has_button?("Add friend", wait: 0.5)
+    end
+  end
 end

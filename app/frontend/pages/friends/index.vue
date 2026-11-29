@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3'
+import { Deferred, Head, Link, router } from '@inertiajs/vue3'
 import { onWatcherCleanup, ref, watch } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 
@@ -8,12 +8,14 @@ defineOptions({ layout: AppLayout })
 type Person = { username: string; display_name: string; profile_url: string; avatar_url: string | null }
 type FriendRequest = Person & { id: number }
 type SearchResult = Person & { status: 'friend' | 'requested' | 'asked_you' | 'none' }
+type Suggestion = Person & { mutual_count: number; mutual_friends: string[] }
 
 defineProps<{
   incoming: FriendRequest[]
   outgoing: FriendRequest[]
   friends: Person[]
   search_results?: SearchResult[]
+  suggestions?: Suggestion[]
 }>()
 
 const query = ref('')
@@ -26,6 +28,15 @@ watch(query, (q) => {
   }, 250)
   onWatcherCleanup(() => clearTimeout(timer))
 })
+
+// "Becky, Gaz and Sam", or "Becky, Gaz, Sam and 2 more".
+function inCommon({ mutual_count, mutual_friends }: Suggestion) {
+  const names = [...mutual_friends]
+  const more = mutual_count - names.length
+  if (more > 0) return `${names.join(', ')} and ${more} more`
+  const last = names.pop()
+  return names.length ? `${names.join(', ')} and ${last}` : last
+}
 
 const STATUS: Record<SearchResult['status'], string> = {
   friend: 'Already friends',
@@ -80,6 +91,35 @@ const STATUS: Record<SearchResult['status'], string> = {
       </ul>
       <p v-else-if="query.trim().length >= 2 && search_results" class="hint">Nobody by that name yet.</p>
     </section>
+
+    <Deferred data="suggestions">
+      <template #fallback>
+        <section class="card">
+          <h2>People you may know</h2>
+          <p class="hint">Looking through your friends' friends…</p>
+        </section>
+      </template>
+
+      <section v-if="suggestions?.length" class="card">
+        <h2>People you may know</h2>
+        <ul class="people">
+          <li v-for="person in suggestions" :key="person.username">
+            <img v-if="person.avatar_url" :src="person.avatar_url" alt="" class="avatar" width="40" height="40" />
+            <span v-else class="avatar avatar-blank" aria-hidden="true">{{ person.username.charAt(0).toUpperCase() }}</span>
+            <span class="person">
+              <a :href="person.profile_url">{{ person.display_name }} <small>@{{ person.username }}</small></a>
+              <small class="in-common">
+                {{ person.mutual_count }} {{ person.mutual_count === 1 ? 'friend' : 'friends' }} in common:
+                {{ inCommon(person) }}
+              </small>
+            </span>
+            <Link href="/friend_requests" method="post" :data="{ username: person.username }" as="button" class="button">
+              Add friend
+            </Link>
+          </li>
+        </ul>
+      </section>
+    </Deferred>
 
     <section class="card">
       <h2>Your friends ({{ friends.length }})</h2>

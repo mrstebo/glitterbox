@@ -269,7 +269,12 @@ a { color: var(--cyan); }
   display: inline-grid; place-items: center; min-width: 1.4em; height: 1.4em; margin-left: 0.3em; padding: 0 0.35em;
   border-radius: 999px; background: var(--pink); color: var(--bg); font-size: 0.75em; font-weight: 700;
 }
+.people span.person { display: grid; gap: 0.15rem; }
+.people span.person a { text-decoration: none; }
+.in-common { overflow-wrap: anywhere; }
 .confirm { text-align: left; }
+.connection { display: grid; gap: 0.25rem; padding: 0.75rem 1rem; border-left: 3px solid var(--cyan); background: #ffffff0d; border-radius: 0.5rem; }
+.connection .chain strong { color: var(--magenta); }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }

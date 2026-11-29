@@ -18,7 +18,9 @@ class FriendRequestsController < InertiaController
         # So you can see who you're adding.
         avatar_url: ProfileHost.avatar_url(profile, request)
       },
-      status: status_with(profile)
+      status: status_with(profile),
+      # How you know them: the friends in between, if you're connected at all.
+      connection: InertiaRails.defer { connection_with(profile) }
     }
   end
 
@@ -51,6 +53,13 @@ class FriendRequestsController < InertiaController
 
   private
     def me = Current.user.profile
+
+    def connection_with(profile)
+      return if profile == me
+
+      path = FriendGraph.path_between(me, profile)
+      path && { steps: path.size - 1, through: path[1..-2].map(&:display_name) }
+    end
 
     def status_with(profile)
       if profile == me then "you"
