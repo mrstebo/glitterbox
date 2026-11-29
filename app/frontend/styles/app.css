@@ -282,7 +282,7 @@ a { color: var(--cyan); }
 }
 .people .avatar { width: 40px; height: 40px; flex: none; }
 .avatar-upload { display: flex; gap: 1rem; align-items: center; }
-.avatar-upload .avatar { width: 96px; height: 96px; font-size: 2rem; }
+.avatar-upload .avatar { width: 96px; height: 96px; flex: none; font-size: 2rem; }
 .avatar-actions { display: grid; gap: 0.4rem; justify-items: start; }
 .avatar-actions label.button { font-weight: 700; cursor: pointer; }
 .confirm-avatar {

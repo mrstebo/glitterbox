@@ -14,7 +14,8 @@
               <% if (picture = avatar_path(friend)) %>
                 <%= image_tag picture, alt: "", width: 120, height: 120 %>
               <% else %>
-                <%= friend.display_name.gsub(/[^[:alnum:]]/, "").first&.upcase || "?" %>
+                <%# The username, not the display name: "~*~xXx StEbO xXx~*~" starts with an X. %>
+                <%= friend.username.first.upcase %>
               <% end %>
             </span>
             <span class="name"><%= friend.display_name %></span>

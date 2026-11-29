@@ -150,7 +150,7 @@ function submit() {
 
       <div class="avatar-upload">
         <img v-if="avatar_url" :src="avatar_url" alt="Your profile picture" class="avatar" width="96" height="96" />
-        <span v-else class="avatar avatar-blank" aria-hidden="true">{{ form.display_name.charAt(0) || '?' }}</span>
+        <span v-else class="avatar avatar-blank" aria-hidden="true">{{ profile.username.charAt(0).toUpperCase() }}</span>
         <div class="avatar-actions">
           <label class="button">
             {{ uploading ? 'Uploading…' : avatar_url ? 'Change picture' : 'Add a picture' }}

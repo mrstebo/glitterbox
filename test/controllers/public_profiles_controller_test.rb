@@ -77,4 +77,16 @@ class PublicProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_select "now-playing[data-embed-url='https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'] a[href='https://www.youtube.com/watch?v=dQw4w9WgXcQ']"
     assert_select "iframe", count: 0
   end
+
+  test "a Top 8 friend without a picture gets the first letter of their username" do
+    profiles(:one).update!(display_name: "~*~xXx StEbO xXx~*~")
+    Friendship.create_between!(profiles(:one), profiles(:daisy))
+    profiles(:daisy).update!(top_friend_usernames: %w[stebo],
+      layout: { "template" => "single", "sections" => { "main" => %w[top_friends] } })
+    host! "daisy.glitterbox-profiles.test"
+
+    get "/"
+
+    assert_select ".top-friend[data-friend=stebo] .tile", text: "S"
+  end
 end
