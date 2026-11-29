@@ -66,3 +66,5 @@ gem "sanitize", "~> 7.0"
 gem "ruby-vips", "~> 2.3"
 
 gem "unicode-confusable", "~> 1.14"
+
+gem "informers", "~> 1.3"

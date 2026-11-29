@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_195557) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_194345) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,6 +39,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_195557) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "appeals", force: :cascade do |t|
+    t.integer "moderation_case_id", null: false
+    t.text "note"
+    t.string "outcome"
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["moderation_case_id"], name: "index_appeals_on_moderation_case_id", unique: true
+  end
+
+  create_table "blocked_pictures", force: :cascade do |t|
+    t.string "fingerprint", null: false
+    t.string "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fingerprint"], name: "index_blocked_pictures_on_fingerprint"
+  end
+
   create_table "friend_requests", force: :cascade do |t|
     t.integer "requester_id", null: false
     t.integer "recipient_id", null: false
@@ -61,6 +79,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_195557) do
     t.check_constraint "profile_id <> friend_id", name: "friendships_not_yourself"
   end
 
+  create_table "moderation_actions", force: :cascade do |t|
+    t.integer "moderation_case_id", null: false
+    t.integer "moderator_id"
+    t.string "action", null: false
+    t.text "reason"
+    t.datetime "created_at", null: false
+    t.index ["moderation_case_id"], name: "index_moderation_actions_on_moderation_case_id"
+    t.index ["moderator_id"], name: "index_moderation_actions_on_moderator_id"
+  end
+
+  create_table "moderation_cases", force: :cascade do |t|
+    t.integer "profile_id", null: false
+    t.string "subject", null: false
+    t.string "source", null: false
+    t.string "state", default: "open", null: false
+    t.string "outcome"
+    t.json "scores", default: {}, null: false
+    t.text "snapshot"
+    t.bigint "blob_id"
+    t.text "reason"
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["profile_id", "subject", "state"], name: "index_moderation_cases_on_profile_id_and_subject_and_state"
+    t.index ["profile_id"], name: "index_moderation_cases_on_profile_id"
+  end
+
   create_table "profiles", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "username", null: false
@@ -73,8 +118,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_195557) do
     t.json "interests", default: {}, null: false
     t.string "now_playing_url"
     t.json "layout", default: {}, null: false
+    t.json "hidden_parts", default: [], null: false
+    t.datetime "suspended_at"
+    t.json "checked_digests", default: {}, null: false
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
     t.index ["username"], name: "index_profiles_on_username", unique: true
+  end
+
+  create_table "reports", force: :cascade do |t|
+    t.integer "moderation_case_id", null: false
+    t.integer "reporter_id", null: false
+    t.string "reason", null: false
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["moderation_case_id", "reporter_id"], name: "index_reports_on_moderation_case_id_and_reporter_id", unique: true
+    t.index ["moderation_case_id"], name: "index_reports_on_moderation_case_id"
+    t.index ["reporter_id"], name: "index_reports_on_reporter_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -104,16 +164,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_195557) do
     t.string "password_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "moderator", default: false, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "appeals", "moderation_cases"
   add_foreign_key "friend_requests", "profiles", column: "recipient_id"
   add_foreign_key "friend_requests", "profiles", column: "requester_id"
   add_foreign_key "friendships", "profiles"
   add_foreign_key "friendships", "profiles", column: "friend_id"
+  add_foreign_key "moderation_actions", "moderation_cases"
+  add_foreign_key "moderation_actions", "users", column: "moderator_id"
+  add_foreign_key "moderation_cases", "profiles"
   add_foreign_key "profiles", "users"
+  add_foreign_key "reports", "moderation_cases"
+  add_foreign_key "reports", "profiles", column: "reporter_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "top_friends", "profiles"
   add_foreign_key "top_friends", "profiles", column: "friend_id"
