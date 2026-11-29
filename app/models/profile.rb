@@ -49,7 +49,18 @@ class Profile < ApplicationRecord
   # A square profile picture. Whatever's uploaded is decoded, resized and saved
   # again as a brand new WebP. keep: :none matters: without it, libvips carries
   # the original's metadata over, including a phone photo's GPS location.
+  has_many :moderation_cases, dependent: :destroy
+
+  # Parts of a profile that can be hidden by moderation.
+  HIDEABLE = %w[avatar about_me display_name interests].freeze
+
   has_one_attached :avatar do |attachable|
+    attachable.variant :square, resize_to_fill: [ 400, 400 ], format: :webp, saver: { keep: :none, quality: 85 }
+  end
+
+  # A new picture waits here until it's been checked (see PictureCheckJob).
+  # Nobody but its owner and the moderators sees it until then.
+  has_one_attached :pending_avatar do |attachable|
     attachable.variant :square, resize_to_fill: [ 400, 400 ], format: :webp, saver: { keep: :none, quality: 85 }
   end
 
@@ -59,6 +70,8 @@ class Profile < ApplicationRecord
   after_create_commit :copy_to_the_graph
   after_update_commit :copy_to_the_graph, if: :saved_change_to_username?
   after_destroy_commit :copy_to_the_graph
+  # Check what's been written, in the background (see TextCheckJob).
+  after_update_commit :check_the_text, if: -> { saved_change_to_about_me? || saved_change_to_display_name? || saved_change_to_interests? }
 
   normalizes :username, with: ->(username) { username.strip.downcase }
   # NFC: "é" typed as e plus an accent becomes the single character é, so
@@ -78,8 +91,22 @@ class Profile < ApplicationRecord
   validate :now_playing_is_recognised
   validate :top_friends_are_friends, if: -> { @top_friend_usernames && persisted? }
   validate :avatar_is_a_picture, if: -> { avatar.attached? }
+  validate :pending_avatar_is_a_picture, if: -> { pending_avatar.attached? }
 
   def to_param = username
+
+  def hidden?(part) = hidden_parts.include?(part.to_s)
+  def suspended? = suspended_at.present?
+
+  # Moderation changes these without running the profile's validations: a
+  # decision about one part shouldn't fail because of another.
+  def hide!(part) = update_column(:hidden_parts, hidden_parts | [ part.to_s ])
+  def show!(part) = update_column(:hidden_parts, hidden_parts - [ part.to_s ])
+
+  # The picture other people can see, if there is one.
+  def visible_avatar
+    avatar if avatar.attached? && !hidden?(:avatar) && !suspended?
+  end
 
   # The widget fields, as permitted parameters (used by the editor and the preview).
   def self.widget_params
@@ -88,7 +115,7 @@ class Profile < ApplicationRecord
 
   # The name with its Messenger Plus! codes (see DisplayName), and as plain
   # text for places that can't show colours: page titles, buttons, notices.
-  def display_name_parsed = DisplayName.new(display_name)
+  def display_name_parsed = DisplayName.new(hidden?(:display_name) ? username : display_name)
   def display_name_text = display_name_parsed.plain
 
   # For the app's Vue pages, which draw the same spans (DisplayName.vue).
@@ -168,10 +195,13 @@ class Profile < ApplicationRecord
       problems.each { errors.add(:display_name, it) }
     end
 
-    def avatar_is_a_picture
-      if AVATAR_TYPES.exclude?(sniffed_avatar_type)
+    def avatar_is_a_picture = check_picture(:avatar)
+    def pending_avatar_is_a_picture = check_picture(:pending_avatar)
+
+    def check_picture(name)
+      if AVATAR_TYPES.exclude?(sniffed_type(name))
         errors.add(:avatar, "needs to be a JPEG, PNG or WebP picture")
-      elsif avatar.blob.byte_size > AVATAR_MAX_SIZE
+      elsif public_send(name).blob.byte_size > AVATAR_MAX_SIZE
         errors.add(:avatar, "needs to be smaller than #{AVATAR_MAX_SIZE / 1.megabyte}MB")
       end
     end
@@ -179,16 +209,20 @@ class Profile < ApplicationRecord
     # Active Storage believes the browser's content type whenever the bytes don't
     # match a known signature (plain text has none), so look at the bytes
     # ourselves, and ignore the name and the declared type.
-    def sniffed_avatar_type
-      upload = attachment_changes["avatar"]&.attachable
+    def sniffed_type(name)
+      upload = attachment_changes[name.to_s]&.attachable
       io = upload.is_a?(Hash) ? upload[:io] : upload
-      return avatar.blob.content_type unless io.respond_to?(:read)
+      return public_send(name).blob.content_type unless io.respond_to?(:read)
 
       Marcel::MimeType.for(io).tap { io.rewind }
     end
 
     def copy_to_the_graph
       FriendGraphSyncJob.perform_later(id)
+    end
+
+    def check_the_text
+      TextCheckJob.perform_later(id)
     end
 
     def befriend_the_first_friend

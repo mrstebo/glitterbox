@@ -1,10 +1,12 @@
-# A stand-in for the models in tests, so CI never downloads them. Pictures
-# whose file name says "unsure" or "bad" score that way, and so do words.
+# A stand-in for the models in tests, so CI never downloads them. Every
+# picture gets the same score (0.05 unless a test says otherwise), and text
+# scores by a few made-up words.
 class Moderation::Fake
-  def picture(path)
-    name = File.basename(path.to_s)
-    { "nsfw" => name.include?("bad") ? 0.97 : name.include?("unsure") ? 0.5 : 0.05 }
+  def initialize(picture_score: 0.05)
+    @picture_score = picture_score
   end
+
+  def picture(_path) = { "nsfw" => @picture_score }
 
   def text(words)
     words = words.to_s.downcase
