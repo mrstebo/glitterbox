@@ -1,7 +1,7 @@
 class ProfilesController < InertiaController
   def edit
     render inertia: "profiles/edit", props: {
-      profile: profile.as_json(only: %i[username display_name about_me]),
+      profile: profile.as_json(only: %i[username display_name about_me show_on_home]),
       theme: profile.theme.to_h,
       widgets: {
         mood: profile.mood.to_s,
@@ -85,6 +85,6 @@ class ProfilesController < InertiaController
     end
 
     def profile_params
-      params.permit(:display_name, :about_me, *Profile.widget_params, theme: ProfileTheme.attribute_names)
+      params.permit(:display_name, :about_me, :show_on_home, *Profile.widget_params, theme: ProfileTheme.attribute_names)
     end
 end

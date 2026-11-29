@@ -1,5 +1,6 @@
 /* The app's own styles (not profiles). Plain CSS, with tokens on :root. */
 @import '../../assets/stylesheets/display_names.css';
+@import '../../assets/stylesheets/profile_looks.css';
 :root {
   --bg: #0a0a0f;
   --surface: #14141f;
@@ -339,3 +340,32 @@ a { color: var(--cyan); }
 .moderation-notice p { margin: 0; }
 .appeal-form { display: grid; gap: 0.5rem; }
 .picture-status { color: var(--cyan); }
+
+/* The home page and its profile cards (the cards' colours, fonts and patterns are in profile_looks.css) */
+.home-sections { display: grid; gap: 2.5rem; max-width: 72rem; margin: 2rem auto 0; padding: 0 1rem; }
+.home-section { display: grid; gap: 1rem; }
+.home-section header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.home-section h2 { margin: 0; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 1rem; }
+.profile-card {
+  display: grid; justify-items: center; align-content: start; gap: 0.35rem;
+  padding: 1rem 0.75rem; border-radius: 0.9rem; text-align: center; text-decoration: none;
+  border: 2px solid var(--profile-accent); box-shadow: 0 0 14px color-mix(in srgb, var(--profile-accent) 35%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.profile-card:hover, .profile-card:focus-visible { transform: translateY(-3px); box-shadow: 0 0 24px color-mix(in srgb, var(--profile-accent) 60%, transparent); }
+.card-avatar { width: 96px; height: 96px; border-radius: 0.6rem; object-fit: cover; border: 2px solid var(--profile-accent); }
+.card-initial { display: grid; place-items: center; background: var(--profile-background); color: var(--profile-accent); font-size: 2.5rem; font-weight: 700; }
+.card-name { font-weight: 700; overflow-wrap: anywhere; }
+.card-username { font-size: 0.8rem; opacity: 0.75; }
+.card-extras { display: flex; gap: 0.4rem; align-items: center; justify-content: center; min-height: 1.2rem; }
+.card-extras small { font-size: 0.75rem; opacity: 0.75; }
+/* Shuffling: new cards fade in, old ones fade out, and the rest slide to their new places. */
+.card-move, .card-enter-active, .card-leave-active { transition: transform 0.35s ease, opacity 0.35s ease; }
+.card-enter-from, .card-leave-to { opacity: 0; transform: scale(0.9); }
+.card-leave-active { position: absolute; }
+@media (prefers-reduced-motion: reduce) {
+  .card-move, .card-enter-active, .card-leave-active, .profile-card { transition: none; }
+}
+.form label.checkbox { display: flex; gap: 0.6rem; align-items: center; }
+.home-hint { margin-top: -0.6rem; }

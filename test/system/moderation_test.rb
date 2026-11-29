@@ -23,7 +23,7 @@ class ModerationTest < ApplicationSystemTestCase
     sign_in_through_the_browser(users(:one))
     visit profile_page_url("tom")
     click_until wait_for: "Report Tom?" do
-      click_link "Report this profile" if page.has_link?("Report this profile", wait: 0.5)
+      click_link "Report this profile" if page.has_link?("Report this profile", wait: 0.5) # the link's title
     end
     choose "Bullying or harassment"
     fill_in "Anything else we should know? (optional)", with: "Name-calling"

@@ -16,6 +16,7 @@ type Profile = {
   username: string
   display_name: string
   about_me: string | null
+  show_on_home: boolean
 }
 
 type Theme = {
@@ -65,6 +66,7 @@ watch(
 const form = useForm({
   display_name: props.profile.display_name,
   about_me: props.profile.about_me ?? '',
+  show_on_home: props.profile.show_on_home,
   // A copy, so editing the form never changes the prop it came from.
   theme: { ...props.theme },
   mood: props.widgets.mood,
@@ -190,6 +192,15 @@ function submit() {
         <small class="hint" :class="{ error: charactersLeft < 100 }">{{ charactersLeft }} characters left</small>
         <small v-if="form.errors.about_me" class="error">{{ form.errors.about_me[0] }}</small>
       </label>
+
+      <label class="checkbox">
+        <input v-model="form.show_on_home" type="checkbox" />
+        Show my profile on the home page
+      </label>
+      <small class="hint home-hint">
+        People who visit Glitterbox will see a little card of your profile, and can click through to it. Your profile is
+        public either way; this is about being featured.
+      </small>
 
       <fieldset class="theme">
         <legend>Theme</legend>
