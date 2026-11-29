@@ -95,6 +95,19 @@ class Profile < ApplicationRecord
 
   def to_param = username
 
+  # Profiles we'd happily show to strangers: not suspended, nothing hidden by
+  # moderation, and nothing waiting for a moderator. hidden_parts is a JSON
+  # column, so ask SQLite how long the array is (comparing it with [] matches
+  # every row, as the moderation post found out).
+  scope :in_good_standing, -> {
+    where(suspended_at: nil)
+      .where("json_array_length(profiles.hidden_parts) = 0")
+      .where.not(id: ModerationCase.waiting.select(:profile_id))
+  }
+
+  # On the home page: people who've said yes, and are in good standing.
+  scope :on_home, -> { in_good_standing.where(show_on_home: true) }
+
   def hidden?(part) = hidden_parts.include?(part.to_s)
   def suspended? = suspended_at.present?
 

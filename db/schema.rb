@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_194345) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_214738) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -121,6 +121,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_194345) do
     t.json "hidden_parts", default: [], null: false
     t.datetime "suspended_at"
     t.json "checked_digests", default: {}, null: false
+    t.boolean "show_on_home", default: false, null: false
+    t.index ["show_on_home"], name: "index_profiles_on_show_on_home"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
     t.index ["username"], name: "index_profiles_on_username", unique: true
   end
