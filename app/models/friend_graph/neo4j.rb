@@ -56,13 +56,14 @@ class FriendGraph::Neo4j
     query("MATCH (:#{label} {id: $one})-[f:FRIEND]-(:#{label} {id: $other}) DELETE f", one: one_id, other: other_id)
   end
 
-  # Throws the copy away and makes it again from SQL.
+  # Throws the copy away and makes it again from SQL. It uses MERGE, not
+  # CREATE, because sync jobs can be adding the same people while it runs.
   def rebuild!(batch_size: 5_000)
     query("CREATE CONSTRAINT #{label.underscore}_id IF NOT EXISTS FOR (p:#{label}) REQUIRE p.id IS UNIQUE")
     query("MATCH (p:#{label}) CALL (p) { DETACH DELETE p } IN TRANSACTIONS OF 10000 ROWS")
 
     Profile.in_batches(of: batch_size) do |profiles|
-      query("UNWIND $rows AS row CREATE (:#{label} {id: row.id, username: row.username})",
+      query("UNWIND $rows AS row MERGE (p:#{label} {id: row.id}) SET p.username = row.username",
         rows: profiles.pluck(:id, :username).map { |id, username| { id:, username: } })
     end
 
@@ -71,7 +72,7 @@ class FriendGraph::Neo4j
       query(<<~CYPHER, rows: friendships.pluck(:profile_id, :friend_id))
         UNWIND $rows AS row
         MATCH (a:#{label} {id: row[0]}), (b:#{label} {id: row[1]})
-        CREATE (a)-[:FRIEND]->(b)
+        MERGE (a)-[:FRIEND]-(b)
       CYPHER
     end
   end
