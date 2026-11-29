@@ -9,6 +9,7 @@ end
 daisy = daisy_user.profile || daisy_user.create_profile!(username: Profile::FIRST_FRIEND, display_name: "Daisy 🐾")
 
 daisy.update!(
+  show_on_home: true, # everyone's first friend is always on the home page
   about_me: "Woof! I'm Daisy, everyone's first friend on Glitterbox. 🐾<br><br>" \
             "I like <b>walks</b>, naps in the sun, and anyone holding a treat.",
   mood: "happy",
@@ -49,7 +50,7 @@ if Rails.env.development?
       User.create!(email_address: "#{person[:username]}@glitterbox.example", password: "password")
           .create_profile!(username: person[:username], display_name: person[:display_name])
     # Their names use Messenger Plus! codes (see DisplayName).
-    profile.update!(display_name: person[:display_name], mood: person[:mood], theme: person[:theme])
+    profile.update!(display_name: person[:display_name], mood: person[:mood], theme: person[:theme], show_on_home: true)
     attach_avatar(profile, "#{person[:username]}.png")
   end
 

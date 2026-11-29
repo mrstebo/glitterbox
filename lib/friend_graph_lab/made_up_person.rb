@@ -25,7 +25,11 @@ class FriendGraphLab::MadeUpPerson
       mood: chance(0.85) ? pick(Profile::MOODS.keys) : nil,
       interests:,
       now_playing_url: chance(0.7) ? song : nil,
-      layout:
+      layout:,
+      # Some people like being featured; most don't bother.
+      show_on_home: chance(0.4),
+      # Joined, and last changed, some time in the last three months.
+      **dates
     }
   end
 
@@ -51,6 +55,11 @@ class FriendGraphLab::MadeUpPerson
     def make_display_name
       names = { name: @name, upper: @name.upcase, alternating: @name.chars.each_with_index.map { |c, i| i.even? ? c.upcase : c.downcase }.join }
       fill(pick(chance(0.02) ? WORDS[:hacked_display_names] : WORDS[:display_name_styles]), names)
+    end
+
+    def dates
+      joined = @random.rand(90).days.ago - @random.rand(86_400).seconds
+      { created_at: joined, updated_at: joined + @random.rand(Time.current - joined) }
     end
 
     def theme
