@@ -1,6 +1,8 @@
 require "application_system_test_case"
 
 class ProfilesTest < ApplicationSystemTestCase
+  include ActiveJob::TestHelper
+
   test "signing up, editing your profile and viewing it" do
     visit new_registration_path
 
@@ -30,8 +32,10 @@ class ProfilesTest < ApplicationSystemTestCase
 
     attach_file "Add a picture", file_fixture("avatar.png").to_s, make_visible: true
 
-    assert_text "Profile picture updated."
-    assert_selector "img[alt='Your profile picture']"
+    # New pictures are checked before they go up (see ModerationTest).
+    assert_text "Checking your new picture"
+    perform_enqueued_jobs
+    assert_selector "img[alt='Your profile picture']", wait: 10
     within_preview { assert_selector "main.profile header img.avatar" }
 
     visit profile_page_url("stebo")
