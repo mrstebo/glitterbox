@@ -7,6 +7,7 @@ import { contrastRatio } from '@/lib/contrast'
 import LayoutEditor, { type Layout } from '@/components/LayoutEditor.vue'
 import PreviewFrame from '@/components/PreviewFrame.vue'
 import TopFriendsPicker from '@/components/TopFriendsPicker.vue'
+import DisplayNameField from '@/components/DisplayNameField.vue'
 
 defineOptions({ layout: AppLayout })
 
@@ -163,11 +164,7 @@ function submit() {
         </div>
       </div>
 
-      <label>
-        Display name
-        <input v-model="form.display_name" maxlength="40" required />
-        <small v-if="form.errors.display_name" class="error">{{ form.errors.display_name[0] }}</small>
-      </label>
+      <DisplayNameField v-model="form.display_name" :errors="form.errors.display_name ? [form.errors.display_name].flat() : []" />
 
       <label>
         About me
