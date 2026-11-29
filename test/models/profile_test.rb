@@ -100,4 +100,31 @@ class ProfileTest < ActiveSupport::TestCase
     profile.update!(top_friend_usernames: %w[daisy tom])
     assert_equal %w[daisy tom], profile.reload.top_friends.pluck(:username)
   end
+
+  test "display names are checked, but Daisy can look like Daisy" do
+    profile = profiles(:one)
+    profile.display_name = "Dаisy 🐾" # a Cyrillic а
+    assert_not profile.valid?
+    assert_includes profile.errors[:display_name], DisplayName::LOOKALIKE_PROBLEM
+
+    daisy = profiles(:daisy)
+    daisy.display_name = "[glow]Daisy 🐾[/glow]"
+    assert daisy.valid?, daisy.errors.full_messages.to_sentence
+  end
+
+  test "a display name that's just your username is always fine" do
+    profile = User.create!(email_address: "official@example.com", password: "glitter123")
+      .create_profile!(username: "official-emma", display_name: "official-emma")
+
+    assert profile.valid?
+    profile.display_name = "Official Emma"
+    assert_not profile.valid?
+  end
+
+  test "display names are stored in one form (NFC)" do
+    profile = profiles(:one)
+    profile.update!(display_name: "Zoe\u0308")
+
+    assert_equal "Zo\u00eb", profile.display_name
+  end
 end

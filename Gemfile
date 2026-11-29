@@ -64,3 +64,5 @@ gem "vite_rails", "~> 3.11"
 gem "sanitize", "~> 7.0"
 
 gem "ruby-vips", "~> 2.3"
+
+gem "unicode-confusable", "~> 1.14"

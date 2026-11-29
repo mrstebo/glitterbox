@@ -61,14 +61,16 @@ class Profile < ApplicationRecord
   after_destroy_commit :copy_to_the_graph
 
   normalizes :username, with: ->(username) { username.strip.downcase }
-  normalizes :display_name, with: ->(name) { name.strip }
+  # NFC: "é" typed as e plus an accent becomes the single character é, so
+  # the same name is always stored the same way.
+  normalizes :display_name, with: ->(name) { name.unicode_normalize(:nfc).strip }
   normalizes :now_playing_url, with: ->(url) { url.strip.presence }
 
   validates :username, presence: true,
     uniqueness: true,
     format: { with: USERNAME_FORMAT, message: "can only use letters, numbers and dashes (3 to 30 of them)" },
     exclusion: { in: RESERVED_USERNAMES, message: "is already taken" }
-  validates :display_name, presence: true, length: { maximum: 40 }
+  validate :display_name_is_ok
   validates :about_me, length: { maximum: 5_000 }
   validate :theme_is_valid
   validates :mood, inclusion: { in: MOODS.keys, message: "isn't one of the moods" }, allow_blank: true
@@ -82,6 +84,17 @@ class Profile < ApplicationRecord
   # The widget fields, as permitted parameters (used by the editor and the preview).
   def self.widget_params
     [ :mood, :now_playing_url, { interests: INTERESTS.keys, top_friend_usernames: [], layout: [ :template, { sections: ProfileLayout::SECTIONS.keys.index_with { [] } } ] } ]
+  end
+
+  # The name with its Messenger Plus! codes (see DisplayName), and as plain
+  # text for places that can't show colours: page titles, buttons, notices.
+  def display_name_parsed = DisplayName.new(display_name)
+  def display_name_text = display_name_parsed.plain
+
+  # For the app's Vue pages, which draw the same spans (DisplayName.vue).
+  def display_name_rich
+    name = display_name_parsed
+    { plain: name.plain, spans: name.spans.map(&:as_json), letters_split: name.letters_split? }
   end
 
   def friends_with?(other)
@@ -145,6 +158,16 @@ class Profile < ApplicationRecord
 
     # The content type comes from the file's actual bytes (Active Storage sniffs
     # them), not from its name or what the browser claimed.
+    def display_name_is_ok
+      name = display_name_parsed
+      # Daisy is allowed to look like Daisy. And a name that's just your own
+      # username (what you get when you sign up) can't be anyone else.
+      allowed = FIRST_FRIEND if username == FIRST_FRIEND
+      problems = name.problems(allow_looking_like: allowed)
+      problems -= [ DisplayName::LOOKALIKE_PROBLEM ] if name.plain == username
+      problems.each { errors.add(:display_name, it) }
+    end
+
     def avatar_is_a_picture
       if AVATAR_TYPES.exclude?(sniffed_avatar_type)
         errors.add(:avatar, "needs to be a JPEG, PNG or WebP picture")
