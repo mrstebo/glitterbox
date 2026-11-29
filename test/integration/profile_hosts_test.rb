@@ -54,6 +54,7 @@ class ProfileHostsTest < ActionDispatch::IntegrationTest
     post "/", params: preview, headers: { "Sec-Fetch-Dest" => "iframe" }
     assert_response :success
     assert_select "h1", "Previewing"
+    assert_select "nav.glitterbox-bar", count: 0, message: "the editor already has a way back"
     assert_includes response.headers["Content-Security-Policy"], "frame-ancestors http://glitterbox.test:*"
   end
 

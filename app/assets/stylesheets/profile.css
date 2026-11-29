@@ -7,76 +7,10 @@
  * and pattern by name (as data attributes). The CSS for those lives here.
  */
 
-/* Typed tokens: if one is ever set to something that isn't a colour, the browser ignores it. */
-@property --profile-accent {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #ff00ff;
-}
-
-@property --profile-text {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #f4f0ff;
-}
-
-@property --profile-background {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #14002a;
-}
-
+/* The colours, fonts and patterns are in profile_looks.css, shared with the home page's cards. */
 .glitterbox-profile {
-  --profile-soft: color-mix(in srgb, var(--profile-accent) 30%, transparent);
-  --profile-font: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive;
-
   margin: 0;
   min-height: 100vh;
-  background-color: var(--profile-background);
-  color: var(--profile-text);
-  font-family: var(--profile-font);
-}
-
-/* Fonts */
-.glitterbox-profile[data-font="comic"] { --profile-font: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive; }
-.glitterbox-profile[data-font="impact"] { --profile-font: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; }
-.glitterbox-profile[data-font="typewriter"] { --profile-font: "Courier New", Courier, ui-monospace, monospace; }
-.glitterbox-profile[data-font="serif"] { --profile-font: Georgia, "Times New Roman", serif; }
-.glitterbox-profile[data-font="rounded"] { --profile-font: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif; }
-.glitterbox-profile[data-font="system"] { --profile-font: system-ui, sans-serif; }
-
-/* Background patterns, all drawn with CSS: no images to host, moderate or track people with. */
-.glitterbox-profile[data-pattern="starfield"] {
-  background-image:
-    radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 1.5px),
-    radial-gradient(circle at 70% 60%, var(--profile-accent) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 45% 85%, #fff 0 0.8px, transparent 1.2px);
-  background-size: 140px 140px, 90px 90px, 55px 55px;
-}
-
-.glitterbox-profile[data-pattern="glitter"] {
-  background-image:
-    radial-gradient(var(--profile-accent) 0 1.5px, transparent 2.5px),
-    radial-gradient(#fff 0 1px, transparent 2px),
-    radial-gradient(var(--profile-soft) 0 3px, transparent 4px);
-  background-size: 26px 26px, 37px 37px, 61px 61px;
-  background-position: 0 0, 13px 19px, 30px 7px;
-}
-
-.glitterbox-profile[data-pattern="checkerboard"] {
-  background-image: conic-gradient(var(--profile-soft) 25%, transparent 0 50%, var(--profile-soft) 0 75%, transparent 0);
-  background-size: 48px 48px;
-}
-
-.glitterbox-profile[data-pattern="stripes"] {
-  background-image: repeating-linear-gradient(45deg, var(--profile-soft) 0 14px, transparent 14px 28px);
-}
-
-.glitterbox-profile[data-pattern="sunset"] {
-  background-image:
-    linear-gradient(transparent 55%, var(--profile-soft)),
-    repeating-linear-gradient(90deg, var(--profile-soft) 0 1px, transparent 1px 64px),
-    repeating-linear-gradient(0deg, var(--profile-soft) 0 1px, transparent 1px 64px);
 }
 
 /* The profile itself */
@@ -313,6 +247,23 @@
 
 /* Moderation */
 .glitterbox-profile .moderated { font-style: italic; opacity: 0.75; }
-.glitterbox-profile .report { margin: 0; font-size: 0.8rem; opacity: 0.7; }
-.glitterbox-profile .report a { color: inherit; }
 .glitterbox-profile .suspended { text-align: center; padding: 4rem 1rem; }
+
+/*
+ * Glitterbox's bar at the top of every profile. It deliberately ignores the
+ * profile's theme (fixed colours and font, not the --profile-* properties), so
+ * it looks the same everywhere and you always know how to get back.
+ */
+.glitterbox-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem;
+  padding: 0.6rem 1rem; background: #0a0a0f; border-bottom: 1px solid #ffffff1f;
+  font: 600 0.9rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e8e8f0;
+}
+.glitterbox-bar a { color: #00ffff; text-decoration: none; }
+.glitterbox-bar a:hover, .glitterbox-bar a:focus-visible { text-decoration: underline; }
+.glitterbox-bar .glitterbox-logo {
+  margin-right: auto; font-size: 1.15rem; font-weight: 800; color: #ff00ff;
+  text-shadow: 0 0 10px #ff00ff99; text-decoration: none;
+}
+.glitterbox-bar .glitterbox-logo span { color: #00ffff; text-shadow: 0 0 10px #00ffff99; }
+.glitterbox-bar .glitterbox-report { color: #9a9aa6; font-weight: 400; }
