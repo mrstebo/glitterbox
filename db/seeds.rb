@@ -51,6 +51,13 @@ if Rails.env.development?
     profile.update!(mood: person[:mood], theme: person[:theme])
     attach_avatar(profile, "#{person[:username]}.png")
   end
+
+  # Some friendships between them, so there are friends of friends to suggest.
+  # (Stebo, if you've signed up as him, then finds Sam through Gaz and Becky.)
+  people = Profile.where(username: %w[gaz becky sam joey]).index_by(&:username)
+  [ %w[gaz becky], %w[gaz sam], %w[becky sam], %w[sam joey] ].each do |one, other|
+    Friendship.create_between!(people[one], people[other]) unless people[one].friends_with?(people[other])
+  end
 end
 
 Profile.where.not(id: daisy.id).find_each do |profile|
