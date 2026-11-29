@@ -89,10 +89,12 @@ const when = (iso: string) => new Date(iso).toLocaleString()
       <li v-for="(entry, index) in kase.history" :key="index">{{ when(entry.at) }}: {{ entry.action }} (by {{ entry.by }}){{ entry.reason ? `: ${entry.reason}` : '' }}</li>
     </ol>
 
-    <label>
-      Why? (the owner sees this)
-      <textarea v-model="form.reason" rows="2" maxlength="500" />
-    </label>
+    <div class="form case-decision">
+      <label>
+        Why? (the owner sees this)
+        <textarea v-model="form.reason" rows="2" maxlength="500" />
+      </label>
+    </div>
     <div class="case-actions">
       <button v-for="action in choices" :key="action" type="button" :class="action === 'approve' ? 'button' : 'link-button'" :disabled="form.processing" @click="decide(action)">
         {{ actions[action] }}

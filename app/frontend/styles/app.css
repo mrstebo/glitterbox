@@ -315,7 +315,7 @@ a { color: var(--cyan); }
 /* Reports and moderation */
 .report-form fieldset { display: grid; gap: 0.4rem; border: 1px solid #ffffff26; border-radius: 0.6rem; padding: 0.75rem 1rem; }
 .report-form legend { font-weight: 600; padding: 0 0.3rem; }
-.choice { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; }
+.form label.choice { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; }
 .moderation-page { display: grid; gap: 1.25rem; max-width: 46rem; margin: 0 auto; }
 .moderation-page h1 { margin: 0; }
 .moderation-case { display: grid; gap: 0.75rem; }
@@ -333,6 +333,7 @@ a { color: var(--cyan); }
 .case-reports, .case-history { margin: 0; padding-left: 1.2rem; font-size: 0.9rem; }
 .case-history { color: var(--muted); }
 .case-appeal { padding: 0.75rem 1rem; border: 1px solid var(--cyan); border-radius: 0.5rem; }
+.case-decision { max-width: none; margin: 0; }
 .case-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .moderation-notice { display: grid; gap: 0.4rem; padding: 0.75rem 1rem; border: 1px solid var(--pink); border-radius: 0.6rem; background: #ff2a6d14; }
 .moderation-notice p { margin: 0; }
