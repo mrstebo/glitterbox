@@ -87,11 +87,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       end
     end
 
-    # Inertia Link/button handlers only fire once Vue has hydrated. On a slow CI
-    # runner the markup (and Capybara's click) can land before that, so the click
-    # is a no-op. Keep trying the click (the block) until the expected page text
-    # appears. The wait is always page-scoped — don't wrap this in `within`.
-    def click_inertia_button(wait_for:, timeout: Capybara.default_max_wait_time, &click)
+    # Clicks can be no-ops on CI: Inertia buttons before Vue hydrates, and
+    # sometimes plain cross-host links under Chrome's host-resolver rules.
+    # Keep trying the click (the block) until the expected page text appears.
+    # The wait is always page-scoped — don't wrap this in `within`.
+    def click_until(wait_for:, timeout: Capybara.default_max_wait_time, &click)
       deadline = Time.now + timeout
       begin
         click.call

@@ -6,7 +6,7 @@ class FriendsTest < ApplicationSystemTestCase
     visit friends_path
     fill_in "Search by username", with: "to"
     assert_selector ".people", text: "@tom"
-    click_inertia_button wait_for: "Friend request sent to Tom." do
+    click_until wait_for: "Friend request sent to Tom." do
       within(".people", text: "@tom") { click_button "Add friend" } if page.has_button?("Add friend", wait: 0.5)
     end
 
@@ -17,7 +17,7 @@ class FriendsTest < ApplicationSystemTestCase
     sign_in_through_the_browser(users(:two))
     visit friends_path
     assert_selector ".badge", text: "1"
-    click_inertia_button wait_for: "You and StEbO are friends now!" do
+    click_until wait_for: "You and StEbO are friends now!" do
       within(".people", text: "@stebo") { click_button "Accept" } if page.has_button?("Accept", wait: 0.5)
     end
     assert_text "Your friends (1)"
@@ -29,11 +29,13 @@ class FriendsTest < ApplicationSystemTestCase
     sign_in_through_the_browser(users(:one))
 
     visit profile_page_url("tom")
-    click_link "+ Add Tom as a friend"
-
-    assert_selector "h1", text: "Add Tom as a friend?"
+    # Cross-host link (profile host → app). On CI Chrome sometimes swallows the
+    # click and never navigates, so retry until the confirm page is there.
+    click_until wait_for: "Add Tom as a friend?" do
+      click_link "+ Add Tom as a friend" if page.has_link?("+ Add Tom as a friend", wait: 0.5)
+    end
     assert_equal "glitterbox.test", URI(current_url).host
-    click_inertia_button wait_for: "Friend request sent to Tom." do
+    click_until wait_for: "Friend request sent to Tom." do
       click_button "Send friend request" if page.has_button?("Send friend request", wait: 0.5)
     end
   end
