@@ -19,6 +19,11 @@ class InertiaController < ApplicationController
   # For the "Friends (2)" link in the nav.
   inertia_share friend_requests_count: -> { resume_session&.user&.profile&.incoming_friend_requests&.count.to_i }
 
+  # For moderators: how many cases are waiting (nil for everyone else, so no link).
+  inertia_share moderation_waiting: -> {
+    ModerationCase.waiting.count if resume_session&.user&.moderator?
+  }
+
   # e.g. "glitterbox-profiles.localhost:3000", for showing people their page's address.
   inertia_share profile_domain: -> { ProfileHost.url("", request).delete_prefix(request.protocol).delete_prefix(".").delete_suffix("/") }
 end
