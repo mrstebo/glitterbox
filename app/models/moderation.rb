@@ -19,6 +19,18 @@ module Moderation
   # scores 0.73. That one's fine, which is why the middle goes to a person.
   TEXT = Thresholds.new(looks_fine: 0.5, looks_bad: 0.9)
 
+  # Some kinds of text are serious enough for a lower bar. On its own,
+  # "I will find you and hurt you" only scores 0.85 for "toxic", less than
+  # "my brother is such an idiot lol" (0.96). But it scores 0.79 for "threat".
+  SERIOUS = %w[threat severe_toxic identity_hate].freeze
+  SERIOUS_TEXT = Thresholds.new(looks_fine: 0.2, looks_bad: 0.5)
+
+  # The worst verdict across all the kinds of nastiness the model scores.
+  def self.text_verdict(scores)
+    verdicts = scores.map { |label, score| (SERIOUS.include?(label) ? SERIOUS_TEXT : TEXT).verdict(score) }
+    %i[bad unsure].find { verdicts.include?(it) } || :fine
+  end
+
   mattr_writer :classifier
 
   # Which classifier to use: the real models, a fake for tests, or none (then

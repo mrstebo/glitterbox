@@ -30,10 +30,9 @@ class TextCheckJob < ApplicationJob
 
     def check(profile, part, text)
       scores = Moderation.classifier.text(text)
-      worst = scores.values.max.to_f
       open_case = profile.moderation_cases.waiting.find_by(subject: part, source: "classifier")
 
-      case Moderation::TEXT.verdict(worst)
+      case Moderation.text_verdict(scores)
       when :fine
         open_case&.decide!("dismiss", moderator: nil, reason: "Changed to something that looks fine")
         # If the machine hid the old words, and the new ones look fine, show them.

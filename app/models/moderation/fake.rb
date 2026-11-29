@@ -10,6 +10,8 @@ class Moderation::Fake
 
   def text(words)
     words = words.to_s.downcase
+    return { "toxic" => 0.84, "threat" => 0.79 } if words.include?("hurt you")
+
     { "toxic" => words.include?("idiot") ? 0.97 : words.include?("sick") ? 0.73 : 0.01 }
   end
 end
