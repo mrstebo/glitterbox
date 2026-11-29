@@ -62,7 +62,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
     # Looks inside the editor's preview. The preview reloads every time the form
     # changes, and if that happens mid-check, Selenium's view of the frame goes
-    # stale. So keep trying (including the assertions) until it settles.
+    # stale. So keep trying (including the assertions) until it settles. Each try
+    # only waits briefly: one long wait could be spent looking at the old page.
     PREVIEW_RELOAD_ERRORS = [
       Capybara::ExpectationNotMet,
       Selenium::WebDriver::Error::UnknownError,
@@ -73,7 +74,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     def within_preview(timeout: Capybara.default_max_wait_time, &block)
       deadline = Time.now + timeout
       begin
-        within_frame("preview", &block)
+        using_wait_time(0.5) { within_frame("preview", &block) }
       rescue *PREVIEW_RELOAD_ERRORS
         raise if Time.now > deadline
         sleep 0.1
