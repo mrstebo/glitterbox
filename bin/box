@@ -15,10 +15,11 @@ cd "$(dirname "$0")/.."
 run() {
   local tty=()
   [ -t 0 ] && [ -t 1 ] || tty=(-T)
+  # ${tty[@]+...} because macOS's bash 3.2 calls an empty array "unbound" under set -u.
   if [ -n "$(docker compose ps --status running -q app 2>/dev/null)" ]; then
-    docker compose --progress quiet exec "${tty[@]}" app "$@"
+    docker compose --progress quiet exec ${tty[@]+"${tty[@]}"} app "$@"
   else
-    docker compose --progress quiet run --rm "${tty[@]}" app "$@"
+    docker compose --progress quiet run --rm ${tty[@]+"${tty[@]}"} app "$@"
   fi
 }
 
