@@ -1,7 +1,7 @@
 <% interests = profile.interests.compact_blank %>
 <% if interests.any? %>
   <section class="widget interests">
-    <h2><%= profile.display_name %>'s Interests</h2>
+    <h2><%= display_name_tag(profile) %>'s Interests</h2>
     <dl>
       <% interests.each do |key, text| %>
         <dt><%= Profile::INTERESTS[key] %></dt>

@@ -25,7 +25,9 @@ class FriendRequestsControllerTest < ActionDispatch::IntegrationTest
 
     get new_friend_request_path(username: "gaz"), headers: inertia_partial("friend_requests/new", "connection")
 
-    assert_equal({ "steps" => 2, "through" => [ "Tom" ] }, response.parsed_body.dig("props", "connection"))
+    connection = response.parsed_body.dig("props", "connection")
+    assert_equal 2, connection["steps"]
+    assert_equal [ "Tom" ], connection["through"].map { it["plain"] }
   end
 
   test "Daisy doesn't count as a connection" do

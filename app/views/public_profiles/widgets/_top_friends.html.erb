@@ -1,10 +1,10 @@
 <% friends = profile.top_friends_for_display %>
 <% if friends.any? %>
   <section class="widget top-friends">
-    <h2><%= profile.display_name %>'s Friend Space</h2>
+    <h2><%= display_name_tag(profile) %>'s Friend Space</h2>
     <%# The count is real friends, like MySpace's "Tom has 74,259,343 friends". The preview has no saved friends to count. %>
     <% if profile.persisted? %>
-      <p class="friend-count"><%= profile.display_name %> has <%= pluralize(profile.friends.count, "friend") %>.</p>
+      <p class="friend-count"><%= display_name_tag(profile) %> has <%= pluralize(profile.friends.count, "friend") %>.</p>
     <% end %>
     <ol>
       <% friends.each do |friend| %>
@@ -18,7 +18,9 @@
                 <%= friend.username.first.upcase %>
               <% end %>
             </span>
-            <span class="name"><%= friend.display_name %></span>
+            <span class="name"><%= display_name_tag(friend) %></span>
+            <%# Anyone can call themselves anything, so show who they really are. %>
+            <span class="username">@<%= friend.username %></span>
           <% end %>
         </li>
       <% end %>

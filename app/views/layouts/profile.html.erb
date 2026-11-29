@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title><%= @profile.display_name %> on Glitterbox</title>
+    <title><%= @profile.display_name_text %> on Glitterbox</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <%= stylesheet_link_tag "profile" %>
+    <%= stylesheet_link_tag "profile", "display_names" %>
     <%# The theme's colours, as a stylesheet rather than a style attribute, so the CSP can forbid inline styles. %>
     <%= tag.link rel: "stylesheet", href: theme_stylesheet_path(@profile) %>
     <%# The platform's own widgets. Profiles can only run scripts from their own host. %>

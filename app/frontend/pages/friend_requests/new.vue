@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { Deferred, Head, Link, useForm } from '@inertiajs/vue3'
 import AppLayout from '@/layouts/AppLayout.vue'
+import DisplayName from '@/components/DisplayName.vue'
+import type { RichName } from '@/types/display-name'
 
 defineOptions({ layout: AppLayout })
 
 const props = defineProps<{
-  profile: { username: string; display_name: string; profile_url: string; avatar_url: string | null }
+  profile: { username: string; display_name: string; name: RichName; profile_url: string; avatar_url: string | null }
   status: 'you' | 'friend' | 'requested' | 'asked_you' | 'none'
-  connection?: { steps: number; through: string[] } | null
+  connection?: { steps: number; through: RichName[] } | null
 }>()
 
 // The request only happens when you press the button: a POST from the app,
@@ -20,7 +22,7 @@ const form = useForm({ username: props.profile.username })
 
   <div class="card form confirm">
     <img v-if="profile.avatar_url" :src="profile.avatar_url" alt="" class="confirm-avatar" width="160" height="160" />
-    <h1>Add {{ profile.display_name }} as a friend?</h1>
+    <h1>Add <DisplayName :name="profile.name" /> as a friend?</h1>
     <p>
       <a :href="profile.profile_url">@{{ profile.username }}</a> will get a friend request, and you'll be friends if
       they accept.
@@ -31,8 +33,8 @@ const form = useForm({ username: props.profile.username })
       <p v-if="connection" class="connection">
         <span class="chain">
           You
-          <template v-for="name in connection.through" :key="name"> → <strong>{{ name }}</strong></template>
-          → {{ profile.display_name }}
+          <template v-for="(name, index) in connection.through" :key="index"> → <strong><DisplayName :name="name" /></strong></template>
+          → <DisplayName :name="profile.name" />
         </span>
         <small>
           {{ connection.steps === 2 ? 'You have a friend in common.' : `You're ${connection.steps} steps apart.` }}

@@ -10,7 +10,7 @@ class ProfilesController < InertiaController
         layout: profile.layout.to_h,
         top_friend_usernames: profile.top_friends.pluck(:username)
       },
-      friends: profile.friends.order(:username).map { { username: it.username, display_name: it.display_name } },
+      friends: profile.friends.order(:username).map { { username: it.username, display_name: it.display_name_text, name: it.display_name_rich } },
       # The choices, from the same lists the models check against.
       moods: Profile::MOODS,
       interest_labels: Profile::INTERESTS,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RichName } from '@/types/display-name'
 import { Head, router, useForm, usePage } from '@inertiajs/vue3'
 import { computed, onMounted, onWatcherCleanup, ref, useTemplateRef, watch } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -35,7 +36,7 @@ const props = defineProps<{
   profile: Profile
   theme: Theme
   widgets: Widgets
-  friends: { username: string; display_name: string }[]
+  friends: { username: string; display_name: string; name: RichName }[]
   moods: Record<string, string>
   interest_labels: Record<string, string>
   layout_templates: Record<string, { label: string; sections: string[] }>

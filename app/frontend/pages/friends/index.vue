@@ -2,10 +2,12 @@
 import { Deferred, Head, Link, router } from '@inertiajs/vue3'
 import { onWatcherCleanup, ref, watch } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
+import DisplayName from '@/components/DisplayName.vue'
+import type { RichName } from '@/types/display-name'
 
 defineOptions({ layout: AppLayout })
 
-type Person = { username: string; display_name: string; profile_url: string; avatar_url: string | null }
+type Person = { username: string; display_name: string; name: RichName; profile_url: string; avatar_url: string | null }
 type FriendRequest = Person & { id: number }
 type SearchResult = Person & { status: 'friend' | 'requested' | 'asked_you' | 'none' }
 type Suggestion = Person & { mutual_count: number; mutual_friends: string[] }
@@ -58,7 +60,7 @@ const STATUS: Record<SearchResult['status'], string> = {
         <li v-for="person in incoming" :key="person.id">
           <img v-if="person.avatar_url" :src="person.avatar_url" alt="" class="avatar" width="40" height="40" />
           <span v-else class="avatar avatar-blank" aria-hidden="true">{{ person.username.charAt(0).toUpperCase() }}</span>
-          <a :href="person.profile_url" class="person">{{ person.display_name }} <small>@{{ person.username }}</small></a>
+          <a :href="person.profile_url" class="person"><DisplayName :name="person.name" /> <small>@{{ person.username }}</small></a>
           <Link :href="`/friend_requests/${person.id}/accept`" method="post" as="button" class="button">Accept</Link>
           <Link :href="`/friend_requests/${person.id}/decline`" method="post" as="button" class="link-button">Decline</Link>
         </li>
@@ -75,7 +77,7 @@ const STATUS: Record<SearchResult['status'], string> = {
         <li v-for="person in search_results" :key="person.username">
           <img v-if="person.avatar_url" :src="person.avatar_url" alt="" class="avatar" width="40" height="40" />
           <span v-else class="avatar avatar-blank" aria-hidden="true">{{ person.username.charAt(0).toUpperCase() }}</span>
-          <a :href="person.profile_url" class="person">{{ person.display_name }} <small>@{{ person.username }}</small></a>
+          <a :href="person.profile_url" class="person"><DisplayName :name="person.name" /> <small>@{{ person.username }}</small></a>
           <Link
             v-if="person.status === 'none'"
             href="/friend_requests"
@@ -107,7 +109,7 @@ const STATUS: Record<SearchResult['status'], string> = {
             <img v-if="person.avatar_url" :src="person.avatar_url" alt="" class="avatar" width="40" height="40" />
             <span v-else class="avatar avatar-blank" aria-hidden="true">{{ person.username.charAt(0).toUpperCase() }}</span>
             <span class="person">
-              <a :href="person.profile_url">{{ person.display_name }} <small>@{{ person.username }}</small></a>
+              <a :href="person.profile_url"><DisplayName :name="person.name" /> <small>@{{ person.username }}</small></a>
               <small class="in-common">
                 {{ person.mutual_count }} {{ person.mutual_count === 1 ? 'friend' : 'friends' }} in common:
                 {{ inCommon(person) }}
@@ -127,7 +129,7 @@ const STATUS: Record<SearchResult['status'], string> = {
         <li v-for="person in friends" :key="person.username">
           <img v-if="person.avatar_url" :src="person.avatar_url" alt="" class="avatar" width="40" height="40" />
           <span v-else class="avatar avatar-blank" aria-hidden="true">{{ person.username.charAt(0).toUpperCase() }}</span>
-          <a :href="person.profile_url" class="person">{{ person.display_name }} <small>@{{ person.username }}</small></a>
+          <a :href="person.profile_url" class="person"><DisplayName :name="person.name" /> <small>@{{ person.username }}</small></a>
           <Link :href="`/friends/${person.username}`" method="delete" as="button" class="link-button">Remove</Link>
         </li>
       </ul>
@@ -139,7 +141,7 @@ const STATUS: Record<SearchResult['status'], string> = {
         <li v-for="person in outgoing" :key="person.id">
           <img v-if="person.avatar_url" :src="person.avatar_url" alt="" class="avatar" width="40" height="40" />
           <span v-else class="avatar avatar-blank" aria-hidden="true">{{ person.username.charAt(0).toUpperCase() }}</span>
-          <a :href="person.profile_url" class="person">{{ person.display_name }} <small>@{{ person.username }}</small></a>
+          <a :href="person.profile_url" class="person"><DisplayName :name="person.name" /> <small>@{{ person.username }}</small></a>
           <Link :href="`/friend_requests/${person.id}`" method="delete" as="button" class="link-button">Cancel</Link>
         </li>
       </ul>

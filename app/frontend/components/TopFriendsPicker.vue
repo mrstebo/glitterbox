@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import DisplayName from '@/components/DisplayName.vue'
+import type { RichName } from '@/types/display-name'
 
-type Friend = { username: string; display_name: string }
+type Friend = { username: string; display_name: string; name: RichName }
 
 // The Top 8, as an ordered list of usernames. Always replaced, never changed in place.
 const chosen = defineModel<string[]>({ required: true })
@@ -32,7 +34,11 @@ function remove(username: string) {
   <div class="top-friends-picker">
     <TransitionGroup tag="ol" name="widget" class="widget-list">
       <li v-for="(username, index) in chosen" :key="username">
-        <span class="widget-name">{{ index + 1 }}. {{ byUsername[username]?.display_name ?? username }}</span>
+        <span class="widget-name">
+          {{ index + 1 }}.
+          <DisplayName v-if="byUsername[username]" :name="byUsername[username].name" />
+          <template v-else>{{ username }}</template>
+        </span>
         <button type="button" :aria-label="`Move ${username} up`" @click="move(index, -1)">↑</button>
         <button type="button" :aria-label="`Move ${username} down`" @click="move(index, 1)">↓</button>
         <button type="button" @click="remove(username)">Remove</button>
@@ -44,7 +50,7 @@ function remove(username: string) {
       <span class="field-label">Your other friends</span>
       <ul class="widget-list">
         <li v-for="friend in available" :key="friend.username">
-          <span class="widget-name">{{ friend.display_name }}</span>
+          <span class="widget-name"><DisplayName :name="friend.name" /> <small>@{{ friend.username }}</small></span>
           <button type="button" :disabled="chosen.length >= LIMIT" @click="add(friend.username)">Add to Top 8</button>
         </li>
       </ul>

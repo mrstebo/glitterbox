@@ -16,7 +16,7 @@ class FriendsController < InertiaController
   def destroy
     friend = me.friends.find_by!(username: params[:username])
     Friendship.end_between!(me, friend)
-    redirect_to friends_path, notice: "You and #{friend.display_name} aren't friends any more."
+    redirect_to friends_path, notice: "You and #{friend.display_name_text} aren't friends any more."
   end
 
   private
@@ -25,7 +25,8 @@ class FriendsController < InertiaController
     def person(profile)
       {
         username: profile.username,
-        display_name: profile.display_name,
+        display_name: profile.display_name_text,
+        name: profile.display_name_rich,
         profile_url: ProfileHost.url(profile.username, request),
         avatar_url: ProfileHost.avatar_url(profile, request)
       }
@@ -39,7 +40,7 @@ class FriendsController < InertiaController
       FriendGraph.suggestions(me).map do |suggestion|
         person(suggestion.profile).merge(
           mutual_count: suggestion.mutual_count,
-          mutual_friends: suggestion.mutual_friends.map(&:display_name)
+          mutual_friends: suggestion.mutual_friends.map(&:display_name_text)
         )
       end
     end

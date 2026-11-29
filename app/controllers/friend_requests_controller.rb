@@ -13,7 +13,8 @@ class FriendRequestsController < InertiaController
     render inertia: "friend_requests/new", props: {
       profile: {
         username: profile.username,
-        display_name: profile.display_name,
+        display_name: profile.display_name_text,
+        name: profile.display_name_rich,
         profile_url: ProfileHost.url(profile.username, request),
         # So you can see who you're adding.
         avatar_url: ProfileHost.avatar_url(profile, request)
@@ -27,8 +28,8 @@ class FriendRequestsController < InertiaController
   def create
     recipient = Profile.find_by!(username: params[:username].to_s.downcase)
     case FriendRequest.send_from!(me, recipient)
-    when :accepted then redirect_to friends_path, notice: "#{recipient.display_name} had already asked, so you're friends now! 🎉"
-    else redirect_to friends_path, notice: "Friend request sent to #{recipient.display_name}."
+    when :accepted then redirect_to friends_path, notice: "#{recipient.display_name_text} had already asked, so you're friends now! 🎉"
+    else redirect_to friends_path, notice: "Friend request sent to #{recipient.display_name_text}."
     end
   rescue ActiveRecord::RecordInvalid => error
     redirect_to friends_path, alert: error.record.errors.full_messages.to_sentence
@@ -37,7 +38,7 @@ class FriendRequestsController < InertiaController
   def accept
     friend_request = me.incoming_friend_requests.find(params[:id])
     friend_request.accept!
-    redirect_to friends_path, notice: "You and #{friend_request.requester.display_name} are friends now! 🎉"
+    redirect_to friends_path, notice: "You and #{friend_request.requester.display_name_text} are friends now! 🎉"
   end
 
   def decline
@@ -58,7 +59,7 @@ class FriendRequestsController < InertiaController
       return if profile == me
 
       path = FriendGraph.path_between(me, profile)
-      path && { steps: path.size - 1, through: path[1..-2].map(&:display_name) }
+      path && { steps: path.size - 1, through: path[1..-2].map(&:display_name_rich) }
     end
 
     def status_with(profile)
