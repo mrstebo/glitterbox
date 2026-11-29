@@ -65,12 +65,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    # services:
-    #  redis:
-    #    image: valkey/valkey:8
-    #    ports:
-    #      - 6379:6379
-    #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    # The graph tests ask a real Neo4j, the same version as compose.yaml.
+    services:
+      neo4j:
+        image: neo4j:5.26.33-community
+        env:
+          NEO4J_AUTH: neo4j/glitterbox-ci
+        ports:
+          - 7474:7474
     steps:
       - name: Install packages
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
@@ -92,11 +94,13 @@ jobs:
       - name: Install npm packages
         run: npm ci
 
+      - name: Wait for Neo4j to start
+        run: timeout 120 bash -c 'until curl -sf http://localhost:7474 > /dev/null; do sleep 2; done'
+
       - name: Run tests
         env:
           RAILS_ENV: test
-          # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
-          # REDIS_URL: redis://localhost:6379/0
+          NEO4J_URL: http://neo4j:glitterbox-ci@localhost:7474
         run: bin/rails db:test:prepare test
 
   system-test:
