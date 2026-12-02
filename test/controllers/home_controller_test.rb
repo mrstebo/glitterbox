@@ -43,4 +43,26 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[tom], props["friends"].map { it["username"] }
     assert_not_includes props["random"].map { it["username"] }, "tom"
   end
+
+  test "the favourites are the profiles with the best upvote scores" do
+    @tom.update_columns(upvote_score: 1.5, upvotes_count: 2)
+    @daisy.update_columns(upvote_score: 3)
+    @stebo.update_columns(upvote_score: 9) # Not shared on the home page.
+
+    assert_equal %w[daisy tom], home_props["favourites"].map { it["username"] }
+  end
+
+  test "signed in, cards say whether you've upvoted them, except your own" do
+    @stebo.update_columns(show_on_home: true)
+    Upvote.create!(voter: @stebo, profile: @tom)
+    sign_in_as users(:one)
+
+    cards = home_props["random"].index_by { it["username"] }
+    assert_equal [ true, false, nil ], cards.values_at("tom", "daisy", "stebo").map { it["voted"] }
+    assert_equal 1, cards["tom"]["upvotes"]
+  end
+
+  test "signed out, cards don't ask" do
+    assert_equal [ nil ], home_props["random"].map { it["voted"] }.uniq
+  end
 end

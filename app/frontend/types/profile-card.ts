@@ -9,6 +9,9 @@ export type ProfileCardData = {
   mood: { name: string; emoji: string } | null
   playing: boolean
   theme: { accent: string; text: string; background: string; font: string; pattern: string }
+  upvotes: number
+  // Whether you've upvoted it: null when you're signed out, or it's your own.
+  voted: boolean | null
   joined_at: string
   updated_at: string
 }

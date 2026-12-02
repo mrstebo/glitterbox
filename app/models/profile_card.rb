@@ -2,9 +2,12 @@
 # profile's own colours. The card is drawn live from the profile, so it's
 # always up to date: no screenshots to take, store or keep fresh.
 class ProfileCard
-  def initialize(profile, request)
+  # voted: the profiles the person looking has upvoted, or nil if they aren't signed in.
+  def initialize(profile, request, voted: nil, me: nil)
     @profile = profile
     @request = request
+    @voted = voted
+    @me = me
   end
 
   def to_h
@@ -19,6 +22,9 @@ class ProfileCard
       # Colours are hex values that passed validation. They're set as CSS
       # custom properties by the browser (see ProfileCard.vue), never pasted into HTML.
       theme: { accent: theme.accent, text: theme.text, background: theme.background, font: theme.font, pattern: theme.pattern },
+      upvotes: @profile.upvotes_count,
+      # true or false for someone signed in (and nil on their own card), nil for everyone else.
+      voted: (@voted.include?(@profile.id) if @voted && @profile != @me),
       joined_at: @profile.created_at.iso8601,
       updated_at: @profile.updated_at.iso8601
     }

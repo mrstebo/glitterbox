@@ -8,6 +8,7 @@ import type { ProfileCardData } from '@/types/profile-card'
 defineOptions({ layout: AppLayout })
 
 defineProps<{
+  favourites: ProfileCardData[]
   random: ProfileCardData[]
   newest: ProfileCardData[]
   updated: ProfileCardData[]
@@ -50,6 +51,14 @@ const ago = (iso: string) => {
       <h2>Your friends' latest</h2>
       <div class="card-grid">
         <ProfileCard v-for="card in friends" :key="card.username" :card="card" :note="`updated ${ago(card.updated_at)}`" />
+      </div>
+    </section>
+
+    <section v-if="favourites.length" class="home-section">
+      <h2>Glitterbox favourites</h2>
+      <p class="hint home-hint">The pages people have upvoted the most lately.</p>
+      <div class="card-grid">
+        <ProfileCard v-for="card in favourites" :key="card.username" :card="card" />
       </div>
     </section>
 
