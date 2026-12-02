@@ -18,6 +18,8 @@
         <%= link_to ProfileHost.app_url(request), class: "glitterbox-logo" do %>Glitter<span>box</span><% end %>
         <%= link_to "More profiles", ProfileHost.app_url(request, "/#profiles") %>
         <%= link_to "Edit your profile", ProfileHost.app_url(request, "/profile/edit") %>
+        <%= link_to "👍 Upvote", ProfileHost.app_url(request, "/upvotes/new?#{{ username: @profile.username }.to_query}"),
+              class: "glitterbox-upvote", title: "Upvote this profile" %>
         <%= link_to "Report", ProfileHost.app_url(request, "/reports/new?#{{ username: @profile.username }.to_query}"),
               class: "glitterbox-report", title: "Report this profile" %>
       </nav>

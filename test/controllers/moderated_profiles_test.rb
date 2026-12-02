@@ -40,12 +40,13 @@ class ModeratedProfilesTest < ActionDispatch::IntegrationTest
     assert_no_match "Hello from Tom", response.body
   end
 
-  test "the Glitterbox bar links back to the app, and to report the profile" do
+  test "the Glitterbox bar links back to the app, and to upvote or report the profile" do
     get "/"
     assert_select "nav.glitterbox-bar" do
       assert_select "a[href=?]", "http://glitterbox.test/", text: "Glitterbox"
       assert_select "a[href=?]", "http://glitterbox.test/#profiles", text: "More profiles"
       assert_select "a[href=?]", "http://glitterbox.test/profile/edit", text: "Edit your profile"
+      assert_select "a[href=?][title=?]", "http://glitterbox.test/upvotes/new?username=tom", "Upvote this profile", text: "👍 Upvote"
       assert_select "a[href=?][title=?]", "http://glitterbox.test/reports/new?username=tom", "Report this profile", text: "Report"
     end
   end

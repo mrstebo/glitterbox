@@ -34,6 +34,9 @@ Rails.application.routes.draw do
       end
     end
 
+    # Upvotes: given here, on the app, never on a profile host (like friend requests).
+    resources :upvotes, only: %i[ new create destroy ], param: :username
+
     # Reporting a profile, and moderating (see ModerationCase).
     resources :reports, only: %i[ new create ]
     resources :appeals, only: :create
