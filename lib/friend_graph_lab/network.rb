@@ -32,6 +32,7 @@ class FriendGraphLab::Network
       Friendship.where(profile_id: slice).or(Friendship.where(friend_id: slice)).delete_all
       TopFriend.where(profile_id: slice).or(TopFriend.where(friend_id: slice)).delete_all
       FriendRequest.where(requester_id: slice).or(FriendRequest.where(recipient_id: slice)).delete_all
+      Upvote.where(voter_id: slice).or(Upvote.where(profile_id: slice)).delete_all
       # Moderation: their cases (and everything on them), and reports they made.
       cases = ModerationCase.where(profile_id: slice)
       Report.where(moderation_case_id: cases.select(:id)).or(Report.where(reporter_id: slice)).delete_all
@@ -55,14 +56,13 @@ class FriendGraphLab::Network
       people = Array.new(@size) { FriendGraphLab::MadeUpPerson.new(@random, taken) }
 
       people.each_slice(1_000).flat_map do |batch|
+        profiles = batch.map(&:profile_attributes)
         user_ids = User.insert_all!(
-          batch.map { { email_address: "#{it.username}@#{FriendGraphLab::EMAIL_DOMAIN}", password_digest: digest } },
+          # Their accounts are as old as their profiles, so their upvotes count (see Ranking).
+          profiles.map { { email_address: "#{it[:username]}@#{FriendGraphLab::EMAIL_DOMAIN}", password_digest: digest, created_at: it[:created_at] } },
           returning: :id
         ).rows.flatten
-        Profile.insert_all!(
-          batch.zip(user_ids).map { |person, user_id| person.profile_attributes.merge(user_id:) },
-          returning: :id
-        ).rows.flatten
+        Profile.insert_all!(profiles.zip(user_ids).map { |profile, user_id| profile.merge(user_id:) }, returning: :id).rows.flatten
       end
     end
 
