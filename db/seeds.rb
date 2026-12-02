@@ -61,6 +61,20 @@ if Rails.env.development?
     Friendship.create_between!(people[one], people[other]) unless people[one].friends_with?(people[other])
   end
 
+  # Some upvotes between them, so there are favourites on the home page. Their
+  # accounts are backdated, and they voted from their own made-up addresses
+  # (from 192.0.2.0/24, a range kept for examples), or Ranking wouldn't count them.
+  # If you've signed in as them in development, those sessions all come from
+  # Docker's one address, so some votes still won't count. That's Ranking working.
+  people.each_value { it.user.update_columns(created_at: 1.month.ago) if it.user.created_at > 1.month.ago }
+  [ %w[gaz becky 2], %w[sam becky 5], %w[joey becky 9], %w[becky gaz 1], %w[sam gaz 12], %w[becky sam 3], %w[gaz joey 20] ].each do |voter, profile, days|
+    Upvote.find_or_create_by!(voter: people[voter], profile: people[profile]) do |vote|
+      vote.ip_address = "192.0.2.#{people.keys.index(voter) + 10}"
+      vote.created_at = days.to_i.days.ago
+    end
+  end
+  Ranking.refresh!
+
   # Moderation: a moderator (Stebo, if you've signed up as him, and a
   # made-up one), and a few things waiting in the queue.
   User.joins(:profile).where(profiles: { username: "stebo" }).update_all(moderator: true)
