@@ -338,6 +338,9 @@ a { color: var(--cyan); }
 .case-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .moderation-notice { display: grid; gap: 0.4rem; padding: 0.75rem 1rem; border: 1px solid var(--pink); border-radius: 0.6rem; background: #ff2a6d14; }
 .moderation-notice p { margin: 0; }
+.vote-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.vote-table th, .vote-table td { padding: 0.3rem 0.5rem; text-align: left; border-bottom: 1px solid #ffffff1a; }
+.vote-table th { color: var(--muted); font-weight: 600; }
 .appeal-form { display: grid; gap: 0.5rem; }
 .picture-status { color: var(--cyan); }
 

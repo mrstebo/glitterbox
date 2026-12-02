@@ -42,6 +42,10 @@ Rails.application.routes.draw do
     resources :appeals, only: :create
     namespace :moderation do
       root "cases#index"
+      # Profiles whose upvotes look odd (see Ranking).
+      resources :votes, only: :index, param: :username do
+        member { post :clear }
+      end
       resources :cases, only: [] do
         member do
           post :decision

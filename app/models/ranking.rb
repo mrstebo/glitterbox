@@ -60,16 +60,18 @@ class Ranking
 
   def initialize(upvotes, now: Time.current)
     @upvotes = upvotes.includes(voter: :user).to_a
+    @by_profile = @upvotes.group_by(&:profile_id)
     @now = now
   end
 
-  def scores = @upvotes.map(&:profile_id).uniq.index_with { score_for(it) }
+  def profile_ids = @by_profile.keys
+  def scores = profile_ids.index_with { score_for(it) }
 
   def score_for(profile_id) = votes_for(profile_id).sum(&:worth).round(4)
 
   # Every vote for the profile, with what it's worth and why, newest first.
   def votes_for(profile_id)
-    upvotes = @upvotes.select { it.profile_id == profile_id }.sort_by(&:created_at).reverse
+    upvotes = @by_profile.fetch(profile_id, []).sort_by(&:created_at).reverse
     owners_ips = ips_of(owners[profile_id])
 
     reasons = upvotes.to_h do |upvote|
