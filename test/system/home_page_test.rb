@@ -24,16 +24,16 @@ class HomePageTest < ApplicationSystemTestCase
     visit root_path
     execute_script("window.stillTheSamePage = true")
     assert_selector "#profiles .profile-card", count: 12
-    before = all("#profiles .profile-card").map { it[:href] }
+    before = all("#profiles .profile-card .card-link").map { it[:href] }
 
     click_until wait_for: "Have a look around" do
       click_button "🔀 Shuffle"
-      assert_no_selector "#profiles .profile-card[href='#{before.first}']", wait: 2 if before.size == 12
+      assert_no_selector "#profiles .card-link[href='#{before.first}']", wait: 2 if before.size == 12
     end
 
     # The new dozen deal themselves in one by one, so wait for all twelve.
     assert_selector "#profiles .profile-card", count: 12
-    after = all("#profiles .profile-card").map { it[:href] }
+    after = all("#profiles .profile-card .card-link").map { it[:href] }
     assert_not_equal before.sort, after.sort
     assert evaluate_script("window.stillTheSamePage"), "a partial reload, not a new page"
   end
