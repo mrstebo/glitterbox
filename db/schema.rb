@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_214738) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_233318) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -122,7 +122,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_214738) do
     t.datetime "suspended_at"
     t.json "checked_digests", default: {}, null: false
     t.boolean "show_on_home", default: false, null: false
+    t.integer "upvotes_count", default: 0, null: false
+    t.float "upvote_score", default: 0.0, null: false
     t.index ["show_on_home"], name: "index_profiles_on_show_on_home"
+    t.index ["upvote_score"], name: "index_profiles_on_upvote_score"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
     t.index ["username"], name: "index_profiles_on_username", unique: true
   end
@@ -161,6 +164,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_214738) do
     t.check_constraint "position BETWEEN 1 AND 8", name: "top_friends_position_range"
   end
 
+  create_table "upvotes", force: :cascade do |t|
+    t.integer "voter_id", null: false
+    t.integer "profile_id", null: false
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["profile_id", "created_at"], name: "index_upvotes_on_profile_id_and_created_at"
+    t.index ["profile_id"], name: "index_upvotes_on_profile_id"
+    t.index ["voter_id", "profile_id"], name: "index_upvotes_on_voter_id_and_profile_id", unique: true
+    t.index ["voter_id"], name: "index_upvotes_on_voter_id"
+    t.check_constraint "voter_id <> profile_id", name: "upvotes_not_yourself"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -186,4 +202,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_214738) do
   add_foreign_key "sessions", "users"
   add_foreign_key "top_friends", "profiles"
   add_foreign_key "top_friends", "profiles", column: "friend_id"
+  add_foreign_key "upvotes", "profiles"
+  add_foreign_key "upvotes", "profiles", column: "voter_id"
 end

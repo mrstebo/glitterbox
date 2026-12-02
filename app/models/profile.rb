@@ -43,6 +43,11 @@ class Profile < ApplicationRecord
   has_many :top_friend_mentions, class_name: "TopFriend", foreign_key: :friend_id, dependent: :delete_all
   has_many :top_friends, through: :top_friend_places, source: :friend
 
+  # Upvotes this profile has been given, and the ones its owner has given out.
+  has_many :upvotes, dependent: :delete_all
+  # Destroyed one by one, so the counts on the profiles they were for go down.
+  has_many :given_upvotes, class_name: "Upvote", foreign_key: :voter_id, dependent: :destroy
+
   AVATAR_TYPES = %w[image/jpeg image/png image/webp].freeze
   AVATAR_MAX_SIZE = 5.megabytes
 
