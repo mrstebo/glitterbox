@@ -268,3 +268,22 @@
 .glitterbox-bar .glitterbox-logo span { color: #00ffff; text-shadow: 0 0 10px #00ffff99; }
 .glitterbox-bar .glitterbox-report { color: #9a9aa6; font-weight: 400; }
 .glitterbox-bar .glitterbox-upvote { color: #ff2a6d; }
+
+/* Under the bar on a competition entry. Fixed colours, like the bar. */
+.glitterbox-entry {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem;
+  padding: 0.5rem 1rem; background: #1a0a24; border-bottom: 1px solid #ff00ff55;
+  font: 400 0.9rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e8e8f0;
+}
+.glitterbox-entry p { margin: 0; }
+.glitterbox-entry a { color: #00ffff; }
+.glitterbox-entry-links { display: flex; gap: 1rem; }
+.glitterbox-entry .glitterbox-vote { color: #ff2a6d; font-weight: 600; }
+.glitterbox-entry .glitterbox-place { color: #ffd23f; }
+
+/* Trophies from competitions, under the username. */
+.glitterbox-profile .trophies { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
+.glitterbox-profile .trophies a {
+  display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; text-decoration: none;
+  border: 1px solid var(--profile-accent); color: var(--profile-text); background: var(--profile-soft);
+}

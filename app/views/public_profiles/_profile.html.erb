@@ -6,6 +6,15 @@
     <% end %>
     <h1><%= display_name_tag(profile) %></h1>
     <p class="username">@<%= profile.username %></p>
+    <%# Trophies from competitions, each linking to the entry that won it. %>
+    <% if profile.persisted? && (trophies = profile.trophies.to_a).any? %>
+      <ul class="trophies">
+        <% trophies.each do |entry| %>
+          <li><%= link_to "#{CompetitionEntriesHelper::MEDALS[entry.place]} #{entry.competition.title}", entry.path,
+                    title: "#{CompetitionEntriesHelper::PLACES[entry.place]} in #{entry.competition.title}" %></li>
+        <% end %>
+      </ul>
+    <% end %>
     <%# Just a link: profiles have no cookies, so the request itself happens on the app, after you confirm. %>
     <% unless local_assigns[:preview] %>
       <p class="add-friend">

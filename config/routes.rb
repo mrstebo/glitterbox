@@ -12,6 +12,9 @@ Rails.application.routes.draw do
     # Profile pictures are served from the profile hosts, so the profile's CSP
     # can keep saying img-src 'self'.
     get "/avatars/:username", to: "avatars#show", as: :avatar
+    # Competition entries: how the profile looked when it was entered.
+    get "/entries/:slug", to: "competition_entries#show", as: :competition_entry_page
+    get "/entries/:slug/picture", to: "competition_entries#picture"
   end
 
   # The app, on every other host.

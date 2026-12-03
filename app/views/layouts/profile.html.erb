@@ -23,6 +23,7 @@
         <%= link_to "Report", ProfileHost.app_url(request, "/reports/new?#{{ username: @profile.username }.to_query}"),
               class: "glitterbox-report", title: "Report this profile" %>
       </nav>
+      <%= render "public_profiles/entry_banner", entry: @profile.entry if @profile.entry %>
     <% end %>
     <%= yield %>
   <% end %>

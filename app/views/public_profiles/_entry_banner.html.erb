@@ -1,0 +1,20 @@
+<%# Under the Glitterbox bar on a competition entry: whose entry this is, and
+    (while voting's open) a link to vote for it. Just links, like the bar. %>
+<% competition = entry.competition %>
+<aside class="glitterbox-entry" aria-label="Competition entry">
+  <p>
+    <%= Competition::THEMES[competition.theme][:emoji] %>
+    <strong>@<%= entry.profile.username %>'s entry</strong> in
+    <%= link_to competition.title, ProfileHost.app_url(request, "/competitions/#{competition.slug}") %>,
+    as it looked on <%= entry.updated_at.to_date.to_fs(:long) %>.
+    <% if entry.place %>
+      <strong class="glitterbox-place"><%= CompetitionEntriesHelper::MEDALS[entry.place] %> <%= CompetitionEntriesHelper::PLACES[entry.place] %>!</strong>
+    <% end %>
+  </p>
+  <p class="glitterbox-entry-links">
+    <% if competition.voting? %>
+      <%= link_to "🗳️ Vote for this entry", ProfileHost.app_url(request, "/competition_votes/new?#{{ entry: entry.id }.to_query}"), class: "glitterbox-vote" %>
+    <% end %>
+    <%= link_to "Their profile now", ProfileHost.url(entry.profile.username, request) %>
+  </p>
+</aside>
