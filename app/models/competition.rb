@@ -75,7 +75,7 @@ class Competition < ApplicationRecord
         place = ranked.index { _2 == count } + 1
         entry.update_columns(votes_counted: count, place: place <= 3 ? place : nil)
       end
-      update!(finished_at: now)
+      update!(finished_at: finished_at || now)
     end
   end
 

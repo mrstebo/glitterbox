@@ -18,6 +18,7 @@ defineProps<{ cases: Case[]; actions: Record<string, string>; decided_today: num
       You've made {{ decided_today }} {{ decided_today === 1 ? 'decision' : 'decisions' }} today.
     </p>
     <p><Link href="/moderation/votes">👍 Odd-looking votes</Link>: profiles whose upvotes might be stuffed.</p>
+    <p><Link href="/moderation/competitions">🏆 Competitions</Link>: set them up, and see how they're going.</p>
 
     <ModerationCaseCard v-for="kase in cases" :key="kase.id" :kase="kase" :actions="actions" />
     <p v-if="!cases.length" class="card hint">Nothing waiting. 🎉</p>
