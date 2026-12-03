@@ -75,6 +75,40 @@ if Rails.env.development?
   end
   Ranking.refresh!
 
+  # Competitions: a Valentine's one that's finished, and a Halloween one
+  # that's open for votes, with everyone dressed up in its colours. (Their
+  # entries are snapshots, so their real profiles stay as they are.)
+  dress_up = lambda do |competition, profile, palette|
+    entry = competition.entries.find_or_initialize_by(profile:)
+    accent, text, background = palette
+    entry.snapshot = CompetitionEntry.snapshot_of(profile).merge("theme" => profile.theme.to_h.merge("accent" => accent, "text" => text, "background" => background, "pattern" => competition.pattern))
+    entry.copy_picture_from(profile)
+    entry.save!
+    entry
+  end
+
+  valentines = Competition.find_or_create_by!(slug: "be-mine") do |c|
+    c.assign_attributes(title: "Be Mine", theme: "valentines", description: "Hearts, pinks and soppy songs.",
+      entries_open_at: 3.weeks.ago, voting_opens_at: 2.weeks.ago, voting_closes_at: 10.days.ago)
+  end
+  unless valentines.finished?
+    palettes = Competition::THEMES["valentines"][:palettes]
+    entries = %w[becky gaz sam].each_with_index.to_h { |name, i| [ name, dress_up.(valentines, people[name], palettes[i]) ] }
+    # Voting closed weeks ago, so these picks skip the "voting is open" check.
+    { "joey" => "becky", "sam" => "becky", "gaz" => "becky", "becky" => "gaz" }.each do |voter, entry|
+      valentines.votes.find_or_initialize_by(voter: people[voter])
+        .tap { it.assign_attributes(entry: entries[entry], ip_address: "192.0.2.#{people.keys.index(voter) + 10}") }.save!(validate: false)
+    end
+    valentines.count!(now: valentines.voting_closes_at + 5.minutes)
+  end
+
+  halloween = Competition.find_or_create_by!(slug: "spooky-season") do |c|
+    c.assign_attributes(title: "Spooky Season", theme: "halloween", description: "Cobwebs, pumpkins and your spookiest About me.",
+      entries_open_at: 10.days.ago, voting_opens_at: 2.days.ago, voting_closes_at: 5.days.from_now)
+  end
+  palettes = Competition::THEMES["halloween"][:palettes]
+  %w[gaz becky sam joey].each_with_index { |name, i| dress_up.(halloween, people[name], palettes[i % palettes.size]) } if halloween.entries.none?
+
   # Moderation: a moderator (Stebo, if you've signed up as him, and a
   # made-up one), and a few things waiting in the queue.
   User.joins(:profile).where(profiles: { username: "stebo" }).update_all(moderator: true)
