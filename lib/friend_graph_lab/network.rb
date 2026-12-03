@@ -27,12 +27,17 @@ class FriendGraphLab::Network
   end
 
   def self.remove!
+    FriendGraphLab::Competitions.remove!
     ids = FriendGraphLab.members.pluck(:id)
     ids.each_slice(5_000) do |slice|
       Friendship.where(profile_id: slice).or(Friendship.where(friend_id: slice)).delete_all
       TopFriend.where(profile_id: slice).or(TopFriend.where(friend_id: slice)).delete_all
       FriendRequest.where(requester_id: slice).or(FriendRequest.where(recipient_id: slice)).delete_all
       Upvote.where(voter_id: slice).or(Upvote.where(profile_id: slice)).delete_all
+      entries = CompetitionEntry.where(profile_id: slice)
+      CompetitionVote.where(voter_id: slice).or(CompetitionVote.where(competition_entry_id: entries.select(:id))).delete_all
+      ActiveStorage::Attachment.where(record_type: "CompetitionEntry", record_id: entries.select(:id)).delete_all
+      entries.delete_all
       # Moderation: their cases (and everything on them), and reports they made.
       cases = ModerationCase.where(profile_id: slice)
       Report.where(moderation_case_id: cases.select(:id)).or(Report.where(reporter_id: slice)).delete_all
