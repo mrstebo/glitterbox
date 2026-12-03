@@ -73,3 +73,59 @@
     repeating-linear-gradient(90deg, var(--profile-soft) 0 1px, transparent 1px 64px),
     repeating-linear-gradient(0deg, var(--profile-soft) 0 1px, transparent 1px 64px);
 }
+
+/*
+ * Seasonal patterns, for dressing up during a competition (see Competition::THEMES).
+ * Still all CSS: profiles can only load images from their own host, so even a
+ * data: URL picture is out.
+ */
+:is(.glitterbox-profile, .profile-card)[data-pattern="cobwebs"] {
+  /* A web in the top corner: rings, and threads coming out from the corner. */
+  background-image:
+    repeating-radial-gradient(circle at 0 0, transparent 0 34px, var(--profile-soft) 34px 35.5px),
+    repeating-conic-gradient(from 90deg at 0 0, var(--profile-soft) 0 0.7deg, transparent 0.7deg 15deg);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+:is(.glitterbox-profile, .profile-card)[data-pattern="snowfall"] {
+  background-image:
+    radial-gradient(circle at 25% 20%, #fff 0 2px, transparent 2.5px),
+    radial-gradient(circle at 70% 55%, #fffc 0 3px, transparent 3.5px),
+    radial-gradient(circle at 40% 80%, #fff9 0 1.5px, transparent 2px),
+    radial-gradient(circle at 85% 10%, var(--profile-soft) 0 4px, transparent 4.5px);
+  background-size: 90px 90px, 130px 130px, 60px 60px, 170px 170px;
+}
+
+/* On a profile (not a little card), the snow falls, slowly. */
+.glitterbox-profile[data-pattern="snowfall"] { animation: glitterbox-snowfall 30s linear infinite; }
+@keyframes glitterbox-snowfall {
+  to { background-position: 18px 900px, -26px 1040px, 12px 960px, -34px 1020px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitterbox-profile[data-pattern="snowfall"] { animation: none; }
+}
+
+:is(.glitterbox-profile, .profile-card)[data-pattern="hearts"] {
+  /*
+   * A heart is two circles on top of a "V". Gradients can only add shapes, not
+   * cut them, so the V is a wedge that would carry on up to the top of the
+   * tile, and a strip of plain background is painted over the part above the
+   * circles. (Layers are listed top first.)
+   */
+  background-image:
+    radial-gradient(circle at 21px 22px, var(--profile-soft) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 35px 22px, var(--profile-soft) 0 7px, transparent 7.5px),
+    linear-gradient(var(--profile-background) 0 22px, transparent 22px),
+    conic-gradient(from -38deg at 28px 40px, var(--profile-soft) 0 76deg, transparent 0);
+  background-size: 56px 56px;
+}
+
+:is(.glitterbox-profile, .profile-card)[data-pattern="sunshine"] {
+  /* A sun in the corner, and its rays. */
+  background-image:
+    radial-gradient(circle at 90% 0, var(--profile-accent) 0 56px, var(--profile-soft) 58px 72px, transparent 74px),
+    repeating-conic-gradient(from 0deg at 90% 0, var(--profile-soft) 0 5deg, transparent 5deg 15deg);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}

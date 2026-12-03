@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { RichName } from '@/types/display-name'
-import { Head, router, useForm, usePage, usePoll } from '@inertiajs/vue3'
+import { Head, Link, router, useForm, usePage, usePoll } from '@inertiajs/vue3'
 import { computed, onMounted, onWatcherCleanup, ref, useTemplateRef, watch } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { contrastRatio } from '@/lib/contrast'
@@ -27,6 +27,17 @@ type Theme = {
   pattern: string
 }
 
+// A seasonal pattern you can pick while its competition is running (or the
+// one you already have, which you keep).
+type Seasonal = {
+  pattern: string
+  name: string
+  emoji: string
+  competition: string | null
+  slug: string | null
+  palettes: [string, string, string][]
+}
+
 type Widgets = {
   mood: string
   interests: Record<string, string>
@@ -48,6 +59,7 @@ const props = defineProps<{
   default_theme: Theme
   fonts: Record<string, string>
   patterns: Record<string, string>
+  seasonal: Seasonal[]
   public_url: string
   preview_url: string
   avatar_url: string | null
@@ -151,6 +163,11 @@ function resetTheme() {
   form.theme = { ...props.default_theme }
 }
 
+// A competition's suggested colours, and its seasonal pattern, in one click.
+function usePalette([accent, text, background]: [string, string, string], pattern: string) {
+  form.theme = { ...form.theme, accent, text, background, pattern }
+}
+
 function submit() {
   form.patch('/profile', { preserveScroll: true })
 }
@@ -237,6 +254,29 @@ function submit() {
             <span class="glitterbox-profile swatch" :data-pattern="key" :style="themeStyle" />
             {{ name }}
           </label>
+          <label v-for="item in seasonal" :key="item.pattern" class="pattern seasonal">
+            <input v-model="form.theme.pattern" type="radio" name="pattern" :value="item.pattern" />
+            <span class="glitterbox-profile swatch" :data-pattern="item.pattern" :style="themeStyle" />
+            {{ item.emoji }} {{ item.name }}
+          </label>
+        </div>
+        <div v-for="item in seasonal.filter((it) => it.competition)" :key="`for-${item.pattern}`" class="seasonal-hint">
+          <small class="hint">
+            {{ item.emoji }} <strong>{{ item.name }}</strong> is unlocked for the
+            <Link :href="`/competitions/${item.slug}`">{{ item.competition }}</Link> competition. Try one of its colours:
+          </small>
+          <span class="palettes">
+            <button
+              v-for="palette in item.palettes"
+              :key="palette.join()"
+              type="button"
+              class="palette"
+              :title="`Accent ${palette[0]}, text ${palette[1]}, background ${palette[2]}`"
+              @click="usePalette(palette, item.pattern)"
+            >
+              <span v-for="colour in palette" :key="colour" class="palette-colour" :style="{ background: colour }" />
+            </button>
+          </span>
         </div>
 
         <small v-for="message in themeErrors" :key="message" class="error">{{ message }}</small>

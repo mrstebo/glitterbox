@@ -21,6 +21,7 @@ class ProfilesController < InertiaController
       # The choices come from the same lists the model validates against.
       fonts: ProfileTheme::FONTS,
       patterns: ProfileTheme::PATTERNS,
+      seasonal: seasonal_props,
       public_url: ProfileHost.url(profile.username, request),
       avatar_url: ProfileHost.avatar_url(profile, request),
       preview_url: ProfileHost.url(ProfileHost::PREVIEW, request),
@@ -37,6 +38,18 @@ class ProfilesController < InertiaController
   end
 
   private
+    # Seasonal patterns you can pick (while their competition is running),
+    # plus the one you're already using, if it's seasonal: you keep it.
+    def seasonal_props
+      unlocked = ProfileTheme.unlocked_patterns
+      kept = profile.theme.seasonal? && !unlocked.key?(profile.theme.pattern) ? [ profile.theme.pattern ] : []
+      unlocked.map do |pattern, competition|
+        details = competition.theme_details
+        { pattern:, name: ProfileTheme::SEASONAL_PATTERNS[pattern], emoji: details[:emoji], competition: competition.title,
+          slug: competition.slug, palettes: details[:palettes] }
+      end + kept.map { { pattern: it, name: ProfileTheme::SEASONAL_PATTERNS[it], emoji: "✨", competition: nil, slug: nil, palettes: [] } }
+    end
+
     def profile
       @profile ||= Current.user.profile
     end
