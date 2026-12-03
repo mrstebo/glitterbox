@@ -97,10 +97,12 @@ const disqualify = (entry: Entry) => {
       <div class="card-grid">
         <div v-for="entry in entries" :key="entry.id" class="entry">
           <ProfileCard :card="entry.card" :note="note(entry)" :class="{ placed: entry.place }" />
-          <Link v-if="c.phase === 'voting' && me && me.entry?.id !== entry.id && me.pick !== entry.id" :href="`/competition_votes/new?entry=${entry.id}`" class="link-button">
-            🗳️ Vote
-          </Link>
-          <button v-if="moderator" type="button" class="link-button" @click="disqualify(entry)">Disqualify</button>
+          <span class="entry-actions">
+            <Link v-if="c.phase === 'voting' && me && me.entry?.id !== entry.id && me.pick !== entry.id" :href="`/competition_votes/new?entry=${entry.id}`">
+              🗳️ Vote
+            </Link>
+            <button v-if="moderator" type="button" class="link-button" @click="disqualify(entry)">Disqualify</button>
+          </span>
         </div>
       </div>
       <p v-if="!entries.length" class="hint">No entries yet. Yours could be the first!</p>

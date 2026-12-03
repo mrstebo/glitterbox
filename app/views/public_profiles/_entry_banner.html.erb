@@ -6,7 +6,7 @@
     <%= Competition::THEMES[competition.theme][:emoji] %>
     <strong>@<%= entry.profile.username %>'s entry</strong> in
     <%= link_to competition.title, ProfileHost.app_url(request, "/competitions/#{competition.slug}") %>,
-    as it looked on <%= entry.updated_at.to_date.to_fs(:long) %>.
+    as it looked on <%= entry.updated_at.strftime("%-d %B %Y") %>.
     <% if entry.place %>
       <strong class="glitterbox-place"><%= CompetitionEntriesHelper::MEDALS[entry.place] %> <%= CompetitionEntriesHelper::PLACES[entry.place] %>!</strong>
     <% end %>

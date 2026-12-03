@@ -401,13 +401,16 @@ button.card-upvote:hover, button.card-upvote:focus-visible { background: color-m
 .competition-summary strong { display: block; font-size: 1.15rem; }
 .competition-summary small { color: var(--muted); }
 .competition-emoji { font-size: 2.2rem; }
-.competition-hero { text-align: left; }
-.competition-phase { color: var(--cyan); font-weight: 600; margin: 0; }
+.competition-hero { text-align: left; padding: 2rem 0 0; }
+.competition-hero p { margin: 0 0 1rem; max-width: 44rem; }
+.competition-hero .competition-phase { color: var(--cyan); font-weight: 600; margin: 0 0 0.5rem; }
 .competition-dates { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.5rem 0; }
 .competition-dates dt { color: var(--muted); }
 .competition-dates dd { margin: 0; }
 .competition-you p { margin: 0 0 0.75rem; }
-.entry { display: grid; gap: 0.4rem; justify-items: center; }
+.entry { display: grid; grid-template-rows: 1fr auto; gap: 0.4rem; justify-items: center; align-content: start; }
+.entry .profile-card { justify-self: stretch; }
+.entry-actions { display: flex; gap: 0.75rem; font-size: 0.85rem; min-height: 1.4rem; }
 .profile-card.placed { border-width: 3px; }
 .hall-of-fame h3 { margin: 0 0 0.75rem; }
 .vote-confirm { justify-items: center; text-align: center; }

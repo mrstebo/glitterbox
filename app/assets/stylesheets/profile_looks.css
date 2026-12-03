@@ -113,11 +113,13 @@
    * tile, and a strip of plain background is painted over the part above the
    * circles. (Layers are listed top first.)
    */
+  /* Solid, not see-through: where the circles and the V overlap, they'd show darker seams. */
+  --heart: color-mix(in srgb, var(--profile-accent) 30%, var(--profile-background));
   background-image:
-    radial-gradient(circle at 21px 22px, var(--profile-soft) 0 7px, transparent 7.5px),
-    radial-gradient(circle at 35px 22px, var(--profile-soft) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 21px 22px, var(--heart) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 35px 22px, var(--heart) 0 7px, transparent 7.5px),
     linear-gradient(var(--profile-background) 0 22px, transparent 22px),
-    conic-gradient(from -38deg at 28px 40px, var(--profile-soft) 0 76deg, transparent 0);
+    conic-gradient(from -38deg at 28px 40px, var(--heart) 0 76deg, transparent 0);
   background-size: 56px 56px;
 }
 
