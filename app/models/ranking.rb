@@ -6,22 +6,14 @@
 # top, and a new one can overtake an old favourite.
 #
 # Not every vote counts. They're all kept, and the person who gave one still
-# sees it, but these are worth nothing:
-#
-# - votes from accounts less than TRUSTED_AFTER old, so making a pile of new
-#   accounts doesn't help straight away;
-# - votes from people who aren't in good standing (suspended, or with parts of
-#   their profile hidden by moderation);
-# - votes from somewhere the profile's owner has signed in from, which is
-#   most likely the owner voting for themselves from a second account;
-# - all but one of the votes from people who've signed in from the same place
-#   as each other. A family or a school sharing a connection loses a few
-#   votes; a sock-puppet farm loses nearly all of them.
+# sees it, but votes from accounts less than TRUSTED_AFTER old, from people
+# who aren't in good standing, and from sock puppets are worth nothing (see
+# VoteRules, which competitions use too).
 class Ranking
   HALF_LIFE = 7.days
   # After eight half-lives a vote is worth less than 0.004, so stop counting it,
   # and forget where it came from.
-  WINDOW = 8 * HALF_LIFE
+  WINDOW = VoteRules::WINDOW
   TRUSTED_AFTER = 3.days
 
   REASONS = {
@@ -72,22 +64,7 @@ class Ranking
   # Every vote for the profile, with what it's worth and why, newest first.
   def votes_for(profile_id)
     upvotes = @by_profile.fetch(profile_id, []).sort_by(&:created_at).reverse
-    owners_ips = ips_of(owners[profile_id])
-
-    reasons = upvotes.to_h do |upvote|
-      reason =
-        if upvote.voter.user.created_at > @now - TRUSTED_AFTER then :new_account
-        elsif !in_good_standing.include?(upvote.voter_id) then :not_in_good_standing
-        elsif ips_of(upvote.voter.user_id).intersect?(owners_ips) then :owners_ip
-        end
-      [ upvote, reason ]
-    end
-
-    # Of the votes left, people who share somewhere they've signed in from
-    # count once between them: the newest vote in each group.
-    groups(upvotes.select { reasons[it].nil? }).each do |group|
-      group.drop(1).each { reasons[it] = :shared_ip }
-    end
+    reasons = rules.reasons(upvotes, owner_user_id: owners[profile_id])
 
     upvotes.map do |upvote|
       reason = reasons[upvote]
@@ -99,45 +76,12 @@ class Ranking
   def worth(upvote) = 0.5**((@now - upvote.created_at) / HALF_LIFE)
 
   private
-    # Groups votes whose voters share an IP address, directly or through each
-    # other (A and B share one, B and C share another: all three are a group).
-    # A small union-find, keeping each group in the order it was given.
-    def groups(upvotes)
-      parent = upvotes.index_with { it }
-      find = ->(vote) { parent[vote] == vote ? vote : (parent[vote] = find.(parent[vote])) }
-
-      upvotes.each_with_object({}) do |upvote, first_seen|
-        ips_of(upvote.voter.user_id).each do |ip|
-          if (other = first_seen[ip])
-            a, b = find.(upvote), find.(other)
-            parent[a] = b unless a == b
-          else
-            first_seen[ip] = upvote
-          end
-        end
-      end
-
-      upvotes.group_by { find.(it) }.values
+    # Which votes count (see VoteRules): accounts have to be TRUSTED_AFTER old.
+    def rules
+      @rules ||= VoteRules.new(@upvotes, owner_user_ids: owners.values, trusted_since: @now - TRUSTED_AFTER, now: @now)
     end
 
     def owners
       @owners ||= Profile.where(id: @upvotes.map(&:profile_id).uniq).pluck(:id, :user_id).to_h
-    end
-
-    def in_good_standing
-      @in_good_standing ||= Profile.in_good_standing.where(id: @upvotes.map(&:voter_id).uniq).pluck(:id).to_set
-    end
-
-    # Everywhere someone has signed in or voted from: their sessions (which go
-    # when they sign out) and their recent upvotes.
-    def ips_of(user_id)
-      @ips ||= begin
-        users = @upvotes.map { it.voter.user_id } | owners.values
-        pairs = Session.where(user_id: users).where.not(ip_address: nil).distinct.pluck(:user_id, :ip_address) +
-          Upvote.joins(:voter).where(profiles: { user_id: users }, created_at: (@now - WINDOW)..)
-            .where.not(ip_address: nil).distinct.pluck("profiles.user_id", :ip_address)
-        pairs.group_by(&:first).transform_values { it.map(&:last).to_set }
-      end
-      @ips.fetch(user_id, Set.new)
     end
 end
