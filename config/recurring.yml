@@ -15,10 +15,18 @@ development:
     class: RankingJob
     schedule: every 15 minutes
 
+  finish_competitions:
+    class: CompetitionJob
+    schedule: every 5 minutes
+
 production:
   refresh_the_rankings:
     class: RankingJob
     schedule: every 15 minutes
+
+  finish_competitions:
+    class: CompetitionJob
+    schedule: every 5 minutes
 
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"

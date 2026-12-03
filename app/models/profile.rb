@@ -56,6 +56,10 @@ class Profile < ApplicationRecord
   # the original's metadata over, including a phone photo's GPS location.
   has_many :moderation_cases, dependent: :destroy
 
+  # Competitions entered, and the picks made in them.
+  has_many :competition_entries, dependent: :destroy
+  has_many :competition_votes, foreign_key: :voter_id, dependent: :delete_all
+
   # Parts of a profile that can be hidden by moderation.
   HIDEABLE = %w[avatar about_me display_name interests].freeze
 
@@ -99,6 +103,15 @@ class Profile < ApplicationRecord
   validate :pending_avatar_is_a_picture, if: -> { pending_avatar.attached? }
 
   def to_param = username
+
+  # Set on a competition entry's snapshot (see CompetitionEntry#as_profile).
+  attr_accessor :entry
+
+  # Placed entries in finished competitions, newest first.
+  def trophies
+    competition_entries.placed.joins(:competition).merge(Competition.finished)
+      .includes(:competition).order("competitions.finished_at DESC")
+  end
 
   # Profiles we'd happily show to strangers: not suspended, nothing hidden by
   # moderation, and nothing waiting for a moderator. hidden_parts is a JSON
@@ -196,9 +209,17 @@ class Profile < ApplicationRecord
     # `theme` builds a new ProfileTheme each time, so validate and read the errors from the same one.
     def theme_is_valid
       current = theme
-      return if current.valid?
+      current.errors.each { |error| errors.add(:"theme.#{error.attribute}", error.full_message) } unless current.valid?
+      seasonal_pattern_is_unlocked(current)
+    end
 
-      current.errors.each { |error| errors.add(:"theme.#{error.attribute}", error.full_message) }
+    # A seasonal pattern can only be picked while its competition is running.
+    # It's only checked when it changes, so nobody loses theirs when it ends.
+    def seasonal_pattern_is_unlocked(current)
+      return unless current.seasonal? && current.pattern != ProfileTheme.load(attribute_in_database(:theme)).pattern
+      return if ProfileTheme.unlocked_patterns.key?(current.pattern)
+
+      errors.add(:"theme.pattern", "#{ProfileTheme::SEASONAL_PATTERNS[current.pattern]} is only for its competition, and it isn't running")
     end
 
     # The content type comes from the file's actual bytes (Active Storage sniffs

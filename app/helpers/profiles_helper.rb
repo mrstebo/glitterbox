@@ -23,6 +23,9 @@ module ProfilesHelper
   # The profile's picture on this profile host, or nil. In the editor's preview
   # the profile isn't saved, so it uses the saved profile's picture.
   def avatar_path(profile)
+    # A competition entry shows its own copy of the picture.
+    return profile.entry.picture_path if profile.entry
+
     owner = profile.persisted? ? profile : Profile.find_by(username: profile.username)
     return unless (avatar = owner&.visible_avatar)
 

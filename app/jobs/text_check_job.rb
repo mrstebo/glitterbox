@@ -9,7 +9,7 @@ class TextCheckJob < ApplicationJob
   def perform(profile_id)
     profile = Profile.find_by(id: profile_id) or return
 
-    texts(profile).each do |part, text|
+    self.class.texts(profile).each do |part, text|
       digest = Digest::SHA256.hexdigest(text)
       next if profile.checked_digests[part] == digest # unchanged since we last looked
 
@@ -18,15 +18,23 @@ class TextCheckJob < ApplicationJob
     end
   end
 
+  # The words people will actually see: no HTML, no display name codes.
+  def self.texts(profile)
+    {
+      "about_me" => Nokogiri::HTML5.fragment(AboutMeSanitizer.call(profile.about_me)).text.squish,
+      "display_name" => DisplayName.new(profile.display_name).plain,
+      "interests" => profile.interests.values.compact_blank.join(". ")
+    }
+  end
+
+  # Has everything they've written been checked, as it's saved now? (Read from
+  # the database: the job updates its own copy of the profile, not yours.)
+  def self.checked?(profile)
+    saved = Profile.find(profile.id)
+    texts(saved).all? { |part, text| saved.checked_digests[part] == Digest::SHA256.hexdigest(text) }
+  end
+
   private
-    # The words people will actually see: no HTML, no display name codes.
-    def texts(profile)
-      {
-        "about_me" => Nokogiri::HTML5.fragment(AboutMeSanitizer.call(profile.about_me)).text.squish,
-        "display_name" => DisplayName.new(profile.display_name).plain,
-        "interests" => profile.interests.values.compact_blank.join(". ")
-      }
-    end
 
     def check(profile, part, text)
       scores = Moderation.classifier.text(text)

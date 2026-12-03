@@ -27,6 +27,18 @@ class ProfileTheme
     "sunset" => "Sunset grid"
   }.freeze
 
+  # Patterns for dressing up: each one can only be picked while a competition
+  # with its theme is running (see Competition::THEMES and Profile). Once
+  # picked, it stays as long as you like.
+  SEASONAL_PATTERNS = {
+    "cobwebs" => "Cobwebs",
+    "snowfall" => "Snowfall",
+    "hearts" => "Hearts",
+    "sunshine" => "Sunshine"
+  }.freeze
+
+  ALL_PATTERNS = PATTERNS.merge(SEASONAL_PATTERNS).freeze
+
   COLOURS = %i[accent text background].freeze
 
   attribute :accent, :string, default: "#ff00ff"
@@ -37,7 +49,7 @@ class ProfileTheme
 
   validates(*COLOURS, format: { with: COLOUR_FORMAT, message: "must be a colour like #ff00ff" })
   validates :font, inclusion: { in: FONTS.keys, message: "isn't one of the fonts" }
-  validates :pattern, inclusion: { in: PATTERNS.keys, message: "isn't one of the patterns" }
+  validates :pattern, inclusion: { in: ALL_PATTERNS.keys, message: "isn't one of the patterns" }
 
   # Builds a theme from stored or submitted values, ignoring any keys we don't know.
   def self.load(values)
@@ -49,6 +61,15 @@ class ProfileTheme
   end
 
   def to_h = attributes
+
+  def seasonal? = SEASONAL_PATTERNS.key?(pattern)
+
+  # The seasonal patterns that can be picked right now, and the competition each is for.
+  def self.unlocked_patterns(now = Time.current)
+    Competition.running(now).order(:voting_closes_at).each_with_object({}) do |competition, unlocked|
+      unlocked[competition.pattern] ||= competition
+    end
+  end
 
   # The custom properties for the profile's style attribute. Only call this on a
   # valid theme: then every value is a hex colour, and nothing else can get in.

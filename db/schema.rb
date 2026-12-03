@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_233318) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_000307) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -55,6 +55,51 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_233318) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["fingerprint"], name: "index_blocked_pictures_on_fingerprint"
+  end
+
+  create_table "competition_entries", force: :cascade do |t|
+    t.integer "competition_id", null: false
+    t.integer "profile_id", null: false
+    t.json "snapshot", default: {}, null: false
+    t.integer "votes_counted"
+    t.integer "place"
+    t.datetime "disqualified_at"
+    t.string "disqualified_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["competition_id", "profile_id"], name: "index_competition_entries_on_competition_id_and_profile_id", unique: true
+    t.index ["competition_id"], name: "index_competition_entries_on_competition_id"
+    t.index ["profile_id"], name: "index_competition_entries_on_profile_id"
+  end
+
+  create_table "competition_votes", force: :cascade do |t|
+    t.integer "competition_id", null: false
+    t.integer "voter_id", null: false
+    t.integer "competition_entry_id", null: false
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["competition_entry_id"], name: "index_competition_votes_on_competition_entry_id"
+    t.index ["competition_id", "voter_id"], name: "index_competition_votes_on_competition_id_and_voter_id", unique: true
+    t.index ["competition_id"], name: "index_competition_votes_on_competition_id"
+    t.index ["voter_id"], name: "index_competition_votes_on_voter_id"
+  end
+
+  create_table "competitions", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.text "description", default: "", null: false
+    t.string "theme", null: false
+    t.datetime "entries_open_at", null: false
+    t.datetime "voting_opens_at", null: false
+    t.datetime "voting_closes_at", null: false
+    t.datetime "finished_at"
+    t.integer "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_competitions_on_created_by_id"
+    t.index ["slug"], name: "index_competitions_on_slug", unique: true
+    t.check_constraint "entries_open_at < voting_opens_at AND voting_opens_at < voting_closes_at", name: "competitions_dates_in_order"
   end
 
   create_table "friend_requests", force: :cascade do |t|
@@ -189,6 +234,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_233318) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "appeals", "moderation_cases"
+  add_foreign_key "competition_entries", "competitions"
+  add_foreign_key "competition_entries", "profiles"
+  add_foreign_key "competition_votes", "competition_entries"
+  add_foreign_key "competition_votes", "competitions"
+  add_foreign_key "competition_votes", "profiles", column: "voter_id"
+  add_foreign_key "competitions", "users", column: "created_by_id"
   add_foreign_key "friend_requests", "profiles", column: "recipient_id"
   add_foreign_key "friend_requests", "profiles", column: "requester_id"
   add_foreign_key "friendships", "profiles"
