@@ -25,8 +25,19 @@ class ProfileCard
       upvotes: @profile.upvotes_count,
       # true or false for someone signed in (and nil on their own card), nil for everyone else.
       voted: (@voted.include?(@profile.id) if @voted && @profile != @me),
-      joined_at: @profile.created_at.iso8601,
-      updated_at: @profile.updated_at.iso8601
+      joined_at: @profile.created_at&.iso8601,
+      updated_at: @profile.updated_at&.iso8601
     }
+  end
+
+  # A competition entry as a card: drawn from its snapshot, and linking to the
+  # entry (on the entrant's profile host), not their profile as it is now.
+  def self.for_entry(entry, request)
+    new(entry.as_profile, request).to_h.merge(
+      profile_url: ProfileHost.url(entry.profile.username, request, entry.path),
+      avatar_url: entry.picture_path && ProfileHost.url(entry.profile.username, request, entry.picture_path),
+      upvotes: 0,
+      updated_at: entry.updated_at.iso8601
+    )
   end
 end

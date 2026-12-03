@@ -8,6 +8,7 @@ import type { ProfileCardData } from '@/types/profile-card'
 defineOptions({ layout: AppLayout })
 
 defineProps<{
+  competition: { slug: string; title: string; emoji: string; phase: 'entries' | 'voting' } | null
   favourites: ProfileCardData[]
   random: ProfileCardData[]
   newest: ProfileCardData[]
@@ -45,6 +46,11 @@ const ago = (iso: string) => {
     <Link v-if="page.props.current_user" href="/profile/edit" class="button">Edit your profile</Link>
     <Link v-else href="/registration/new" class="button">Claim your page</Link>
   </section>
+
+  <Link v-if="competition" :href="`/competitions/${competition.slug}`" class="card competition-banner">
+    {{ competition.emoji }} <strong>{{ competition.title }}</strong> is on!
+    {{ competition.phase === 'entries' ? 'Dress up your profile and enter.' : 'Come and pick your favourite.' }}
+  </Link>
 
   <div class="home-sections">
     <section v-if="friends?.length" class="home-section">

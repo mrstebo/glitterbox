@@ -11,6 +11,7 @@ const user = computed(() => page.props.current_user)
     <Link href="/" class="logo">Glitter<span>box</span></Link>
 
     <nav>
+      <Link href="/competitions">Competitions</Link>
       <template v-if="user">
         <Link href="/profile/edit">Edit profile</Link>
         <Link href="/friends">

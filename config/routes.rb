@@ -40,11 +40,23 @@ Rails.application.routes.draw do
     # Upvotes: given here, on the app, never on a profile host (like friend requests).
     resources :upvotes, only: %i[ new create destroy ], param: :username
 
+    # Themed competitions: entering happens here, and voting (a pick each) too.
+    resources :competitions, only: %i[ index show ], param: :slug do
+      member do
+        post :enter
+        delete :withdraw
+      end
+    end
+    resources :competition_votes, only: %i[ new create ]
+
     # Reporting a profile, and moderating (see ModerationCase).
     resources :reports, only: %i[ new create ]
     resources :appeals, only: :create
     namespace :moderation do
       root "cases#index"
+      resources :competitions, only: %i[ index new create edit update ], param: :slug do
+        member { post "entries/:entry_id/disqualify", action: :disqualify, as: :disqualify }
+      end
       # Profiles whose upvotes look odd (see Ranking).
       resources :votes, only: :index, param: :username do
         member { post :clear }

@@ -205,6 +205,13 @@ a { color: var(--cyan); }
   border: 2px solid transparent;
 }
 .pattern input:checked + .swatch { border-color: var(--cyan); box-shadow: 0 0 12px #00ffff66; }
+.seasonal-hint { display: grid; gap: 0.4rem; }
+.palettes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.palette { display: inline-flex; padding: 3px; border: 1px solid #ffffff33; border-radius: 0.5rem; background: transparent; cursor: pointer; }
+.palette:hover, .palette:focus-visible { border-color: var(--cyan); }
+.palette-colour { width: 1.4rem; height: 1.4rem; }
+.palette-colour:first-child { border-radius: 0.3rem 0 0 0.3rem; }
+.palette-colour:last-child { border-radius: 0 0.3rem 0.3rem 0; }
 .pattern input:focus-visible + .swatch { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
 /* Inertia's progress bar. Its CSS is normally injected as a <style> tag, which the
@@ -387,3 +394,24 @@ button.card-upvote:hover, button.card-upvote:focus-visible { background: color-m
 }
 .form label.checkbox { display: flex; gap: 0.6rem; align-items: center; }
 .home-hint { margin-top: -0.6rem; }
+
+/* Competitions */
+.competitions-page { display: grid; gap: 2rem; max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+.competition-summary { display: flex; gap: 1rem; align-items: center; text-decoration: none; color: inherit; }
+.competition-summary strong { display: block; font-size: 1.15rem; }
+.competition-summary small { color: var(--muted); }
+.competition-emoji { font-size: 2.2rem; }
+.competition-hero { text-align: left; }
+.competition-phase { color: var(--cyan); font-weight: 600; margin: 0; }
+.competition-dates { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.5rem 0; }
+.competition-dates dt { color: var(--muted); }
+.competition-dates dd { margin: 0; }
+.competition-you p { margin: 0 0 0.75rem; }
+.entry { display: grid; gap: 0.4rem; justify-items: center; }
+.profile-card.placed { border-width: 3px; }
+.hall-of-fame h3 { margin: 0 0 0.75rem; }
+.vote-confirm { justify-items: center; text-align: center; }
+.vote-confirm .profile-card { width: 11rem; }
+.slug-field { display: flex; align-items: center; gap: 0.25rem; color: var(--muted); }
+.competition-form-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
+.competition-banner { display: block; max-width: 70rem; margin: 1.5rem auto 0; text-align: center; text-decoration: none; color: inherit; border-color: var(--magenta); }

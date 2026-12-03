@@ -7,6 +7,8 @@ class HomeController < InertiaController
   def index
     render inertia: "home/index", props: {
       # A different dozen every time. Shuffle asks for just this prop again.
+      # A competition that's on, for the banner.
+      competition: -> { (c = Competition.running.order(:voting_closes_at).first) && { slug: c.slug, title: c.title, emoji: c.theme_details[:emoji], phase: c.phase } },
       # Liked the most lately (see Ranking).
       favourites: -> { cards(Profile.on_home.where("upvote_score > 0").order(upvote_score: :desc, upvotes_count: :desc).limit(SECTION)) },
       random: -> { cards(Profile.on_home.order(Arel.sql("RANDOM()")).limit(RANDOM)) },
