@@ -2,7 +2,7 @@
 # classifier wasn't sure about, some text it thought was nasty, or a profile
 # somebody reported. People decide the open ones in the moderation queue.
 class ModerationCase < ApplicationRecord
-  SUBJECTS = %w[avatar about_me display_name interests profile].freeze
+  SUBJECTS = %w[avatar about_me display_name interests profile bulletin].freeze
   SOURCES = %w[classifier report block_list].freeze
 
   # What a moderator can do, and what each one does to the profile.
@@ -12,11 +12,14 @@ class ModerationCase < ApplicationRecord
     "hide_about_me" => "Hide the About me",
     "hide_display_name" => "Hide the display name",
     "hide_interests" => "Hide the interests",
+    "hide_bulletin" => "Hide the bulletin",
     "suspend" => "Suspend the profile",
     "dismiss" => "Nothing to do"
   }.freeze
 
   belongs_to :profile
+  # A case about one bulletin, rather than the profile itself.
+  belongs_to :bulletin, optional: true
   has_many :reports, dependent: :delete_all
   has_many :actions, -> { order(:created_at) }, class_name: "ModerationAction", dependent: :delete_all
   has_one :appeal, dependent: :delete
@@ -60,6 +63,9 @@ class ModerationCase < ApplicationRecord
         "suspended"
       when "dismiss"
         "dismissed"
+      when "hide_bulletin"
+        bulletin&.hide!
+        "hidden"
       else
         part = action.delete_prefix("hide_")
         part == "avatar" ? hide_picture : profile.hide!(part)
@@ -75,6 +81,7 @@ class ModerationCase < ApplicationRecord
         profile.pending_avatar.detach if profile.pending_avatar.attached? && profile.pending_avatar.blob == blob
       end
       profile.show!(subject) if Profile::HIDEABLE.include?(subject)
+      bulletin&.show! if subject == "bulletin"
     end
 
     # A held picture just stays unpublished. A live one is hidden.

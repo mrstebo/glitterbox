@@ -6,7 +6,7 @@ import type { RichName } from '@/types/display-name'
 
 export type Case = {
   id: number
-  subject: 'avatar' | 'about_me' | 'display_name' | 'interests' | 'profile'
+  subject: 'avatar' | 'about_me' | 'display_name' | 'interests' | 'profile' | 'bulletin'
   source: 'classifier' | 'report' | 'block_list'
   opened_at: string
   profile: { username: string; name: RichName; profile_url: string; avatar_url: string | null }
@@ -26,6 +26,7 @@ const SUBJECTS: Record<Case['subject'], string> = {
   display_name: 'Display name',
   interests: 'Interests',
   profile: 'Reported profile',
+  bulletin: 'Bulletin',
 }
 
 // Only the actions that make sense for this kind of case.

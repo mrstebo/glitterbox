@@ -68,6 +68,7 @@ class Moderation::CasesController < InertiaController
       when "about_me", "profile" then Nokogiri::HTML5.fragment(AboutMeSanitizer.call(profile.about_me)).text.squish.presence
       when "display_name" then profile.display_name
       when "interests" then profile.interests.values.compact_blank.join(". ")
+      when "bulletin" then kase.bulletin&.body
       end
     end
 end
