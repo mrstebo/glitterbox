@@ -1,0 +1,252 @@
+{
+  "$schema": "https://api.northflank.com/v1/schemas/template",
+  "name": "glitterbox",
+  "description": "Glitterbox in production: the app on glitterbox.mrstebo.co.uk, profiles on *.glitterbox.page. Applied with bin/northflank-template, not GitOps, so Northflank never writes back to this public repo.",
+  "apiVersion": "v1.2",
+  "options": {
+    "autorun": false,
+    "concurrencyPolicy": "queue",
+    "runOnCreation": false
+  },
+  "arguments": {
+    "RAILS_MASTER_KEY": "set as an argument override on Northflank, never here",
+    "DEPLOY_WEBHOOK_TOKEN": "set as an argument override on Northflank, never here"
+  },
+  "spec": {
+    "kind": "Workflow",
+    "spec": {
+      "type": "sequential",
+      "steps": [
+        {
+          "kind": "Project",
+          "ref": "project",
+          "spec": {
+            "name": "glitterbox",
+            "description": "A safe MySpace for the 2020s, built in the Building Glitterbox series on mrstebo.co.uk",
+            "color": "#FF00FF",
+            "region": "europe-west"
+          },
+          "updateMode": "put"
+        },
+        {
+          "kind": "Workflow",
+          "spec": {
+            "type": "sequential",
+            "context": {
+              "projectId": "${refs.project.id}"
+            },
+            "steps": [
+              {
+                "kind": "ReleaseStage",
+                "ref": "production",
+                "spec": {
+                  "name": "Production",
+                  "position": 0,
+                  "projectId": "${refs.project.id}"
+                }
+              },
+              {
+                "kind": "BuildService",
+                "ref": "app-build",
+                "spec": {
+                  "name": "app-build",
+                  "description": "Builds the production image from the Dockerfile. Only the production workflow starts builds.",
+                  "buildSource": "git",
+                  "billing": {
+                    "buildPlan": "nf-compute-200"
+                  },
+                  "vcsData": {
+                    "projectType": "github",
+                    "accountLogin": "mrstebo",
+                    "projectUrl": "https://github.com/mrstebo/glitterbox"
+                  },
+                  "buildSettings": {
+                    "dockerfile": {
+                      "buildEngine": "buildkit",
+                      "useCache": true,
+                      "dockerFilePath": "/Dockerfile",
+                      "dockerWorkDir": "/"
+                    }
+                  },
+                  "buildConfiguration": {
+                    "branchRestrictions": [
+                      "main"
+                    ],
+                    "prRestrictions": []
+                  },
+                  "buildArguments": {},
+                  "disabledCI": true,
+                  "projectId": "${refs.project.id}",
+                  "stageId": "${refs.production.id}"
+                },
+                "updateMode": "put"
+              },
+              {
+                "kind": "SecretGroup",
+                "spec": {
+                  "name": "production-secrets",
+                  "description": "The Rails master key, from the template's argument overrides",
+                  "secretType": "environment",
+                  "priority": 10,
+                  "projectId": "${refs.project.id}",
+                  "stageId": "${refs.production.id}",
+                  "secrets": {
+                    "variables": {
+                      "RAILS_MASTER_KEY": "${args.RAILS_MASTER_KEY}"
+                    }
+                  }
+                },
+                "updateMode": "put"
+              },
+              {
+                "kind": "DeploymentService",
+                "ref": "web",
+                "spec": {
+                  "name": "web",
+                  "description": "Puma behind Thruster, with Solid Queue's workers inside it. SQLite and uploads live on the volume.",
+                  "billing": {
+                    "deploymentPlan": "nf-compute-50"
+                  },
+                  "deployment": {
+                    "instances": 1,
+                    "releaseFlowControlled": true,
+                    "docker": {
+                      "configType": "default"
+                    }
+                  },
+                  "ports": [
+                    {
+                      "name": "http",
+                      "internalPort": 8080,
+                      "public": true,
+                      "protocol": "HTTP"
+                    }
+                  ],
+                  "runtimeEnvironment": {
+                    "HTTP_PORT": "8080",
+                    "APP_HOST": "glitterbox.mrstebo.co.uk",
+                    "PROFILE_HOST": "glitterbox.page",
+                    "SOLID_QUEUE_IN_PUMA": "1",
+                    "MODERATION_CLASSIFIER": "local",
+                    "MODERATION_MODELS_DIR": "/rails/storage/models"
+                  },
+                  "healthChecks": [
+                    {
+                      "protocol": "HTTP",
+                      "type": "readinessProbe",
+                      "path": "/up",
+                      "port": 8080,
+                      "initialDelaySeconds": 10,
+                      "periodSeconds": 10,
+                      "timeoutSeconds": 5,
+                      "failureThreshold": 6,
+                      "successThreshold": 1
+                    },
+                    {
+                      "protocol": "HTTP",
+                      "type": "livenessProbe",
+                      "path": "/up",
+                      "port": 8080,
+                      "initialDelaySeconds": 60,
+                      "periodSeconds": 30,
+                      "timeoutSeconds": 5,
+                      "failureThreshold": 3
+                    }
+                  ],
+                  "projectId": "${refs.project.id}",
+                  "stageId": "${refs.production.id}"
+                },
+                "updateMode": "put"
+              },
+              {
+                "kind": "Volume",
+                "ref": "storage",
+                "spec": {
+                  "name": "storage",
+                  "spec": {
+                    "accessMode": "ReadWriteOnce",
+                    "storageSize": 5120
+                  },
+                  "mounts": [
+                    {
+                      "containerMountPath": "/rails/storage",
+                      "volumeMountPath": ""
+                    }
+                  ],
+                  "attachedObjects": [
+                    {
+                      "id": "${refs.web.id}",
+                      "type": "service"
+                    }
+                  ],
+                  "projectId": "${refs.project.id}",
+                  "stageId": "${refs.production.id}"
+                },
+                "updateMode": "put"
+              },
+              {
+                "kind": "WorkflowTemplate",
+                "ref": "production-release",
+                "spec": {
+                  "name": "production-release",
+                  "description": "Builds a commit and releases it to web. Started by the deploy job in GitHub Actions, for post-* tags.",
+                  "projectId": "${refs.project.id}",
+                  "stageId": "${refs.production.id}",
+                  "options": {
+                    "concurrencyPolicy": "queue"
+                  },
+                  "triggers": [
+                    {
+                      "kind": "webhook",
+                      "ref": "repo",
+                      "spec": {
+                        "token": "${args.DEPLOY_WEBHOOK_TOKEN}"
+                      }
+                    }
+                  ],
+                  "apiVersion": "v1.2",
+                  "spec": {
+                    "kind": "Workflow",
+                    "spec": {
+                      "type": "sequential",
+                      "steps": [
+                        {
+                          "kind": "Build",
+                          "ref": "build-app",
+                          "spec": {
+                            "type": "service",
+                            "id": "${template.refs.app-build.id}",
+                            "branch": "${refs.repo.branch}",
+                            "sha": "${refs.repo.sha}",
+                            "reuseExistingBuilds": true
+                          },
+                          "condition": "success"
+                        },
+                        {
+                          "kind": "Release",
+                          "spec": {
+                            "type": "build",
+                            "origin": {
+                              "id": "${refs.build-app.nfObjectId}",
+                              "branch": "${refs.build-app.branch}",
+                              "build": "${refs.build-app.id}"
+                            },
+                            "target": {
+                              "id": "${template.refs.web.id}",
+                              "type": "service"
+                            }
+                          },
+                          "condition": "running"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

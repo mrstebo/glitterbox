@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Applies northflank.json to the "glitterbox" template on Northflank, then runs
+# it, which creates or updates the project, its services, the volume and the
+# production workflow.
+#
+# This isn't GitOps on purpose: Glitterbox's repo is public, and GitOps writes
+# the template back to the repo. The secrets (RAILS_MASTER_KEY and
+# DEPLOY_WEBHOOK_TOKEN) are argument overrides, set on the template's settings
+# page on Northflank, and never appear in this file.
+#
+#   bin/northflank-template          update the template, then run it
+#   bin/northflank-template --check  only update it (Northflank checks it)
+#
+# Needs the Northflank CLI, logged in to the Glitterbox team.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+body="$(ruby -rjson -e 't = JSON.parse(File.read("northflank.json")); t.delete("$schema"); print JSON.generate(t)')"
+
+echo "Updating the glitterbox template from northflank.json"
+northflank update template --templateId glitterbox --input "${body}" --quiet
+
+if [ "${1:-}" = "--check" ]; then
+  exit 0
+fi
+
+echo "Running it"
+northflank run template --templateId glitterbox --input '{}'
