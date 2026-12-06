@@ -19,7 +19,7 @@ run() {
   if [ -n "$(docker compose ps --status running -q app 2>/dev/null)" ]; then
     docker compose --progress quiet exec ${tty[@]+"${tty[@]}"} app "$@"
   else
-    docker compose --progress quiet run --rm ${tty[@]+"${tty[@]}"} app "$@"
+    docker compose --progress quiet run --rm --use-aliases ${tty[@]+"${tty[@]}"} app "$@"
   fi
 }
 
