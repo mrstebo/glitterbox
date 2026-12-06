@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_000307) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_210604) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,6 +39,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000307) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "announcements", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "body", default: "", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at"
+    t.integer "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_announcements_on_created_by_id"
+    t.index ["starts_at", "ends_at"], name: "index_announcements_on_starts_at_and_ends_at"
+  end
+
   create_table "appeals", force: :cascade do |t|
     t.integer "moderation_case_id", null: false
     t.text "note"
@@ -55,6 +67,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000307) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["fingerprint"], name: "index_blocked_pictures_on_fingerprint"
+  end
+
+  create_table "bulletins", force: :cascade do |t|
+    t.integer "profile_id", null: false
+    t.text "body", null: false
+    t.string "state", default: "checking", null: false
+    t.json "scores", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["profile_id"], name: "index_bulletins_on_profile_id"
+    t.index ["state", "created_at"], name: "index_bulletins_on_state_and_created_at"
   end
 
   create_table "competition_entries", force: :cascade do |t|
@@ -147,6 +170,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000307) do
     t.datetime "closed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "bulletin_id"
+    t.index ["bulletin_id"], name: "index_moderation_cases_on_bulletin_id"
     t.index ["profile_id", "subject", "state"], name: "index_moderation_cases_on_profile_id_and_subject_and_state"
     t.index ["profile_id"], name: "index_moderation_cases_on_profile_id"
   end
@@ -169,6 +194,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000307) do
     t.boolean "show_on_home", default: false, null: false
     t.integer "upvotes_count", default: 0, null: false
     t.float "upvote_score", default: 0.0, null: false
+    t.integer "views_count", default: 0, null: false
     t.index ["show_on_home"], name: "index_profiles_on_show_on_home"
     t.index ["upvote_score"], name: "index_profiles_on_upvote_score"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
@@ -231,9 +257,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000307) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "waitlist_entries", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "username", null: false
+    t.datetime "confirmed_at"
+    t.datetime "notified_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_waitlist_entries_on_email", unique: true
+    t.index ["username"], name: "index_waitlist_entries_on_username"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "announcements", "users", column: "created_by_id"
   add_foreign_key "appeals", "moderation_cases"
+  add_foreign_key "bulletins", "profiles"
   add_foreign_key "competition_entries", "competitions"
   add_foreign_key "competition_entries", "profiles"
   add_foreign_key "competition_votes", "competition_entries"
@@ -246,6 +285,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000307) do
   add_foreign_key "friendships", "profiles", column: "friend_id"
   add_foreign_key "moderation_actions", "moderation_cases"
   add_foreign_key "moderation_actions", "users", column: "moderator_id"
+  add_foreign_key "moderation_cases", "bulletins"
   add_foreign_key "moderation_cases", "profiles"
   add_foreign_key "profiles", "users"
   add_foreign_key "reports", "moderation_cases"

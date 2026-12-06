@@ -4,6 +4,7 @@ require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
 require_relative "test_helpers/inertia_test_helper"
 require_relative "test_helpers/competition_test_helper"
+require_relative "test_helpers/signups_test_helper"
 
 # Build the frontend once, before the tests fork into parallel workers. Otherwise
 # every worker notices the build is stale and tries to rebuild it at the same
@@ -24,6 +25,7 @@ module ActiveSupport
     fixtures :all
 
     include CompetitionTestHelper
+    include SignupsTestHelper
 
     # Rate limits count in the cache, so start every test with an empty one.
     setup { Rails.cache.clear }

@@ -5,8 +5,11 @@ import AppLayout from '@/layouts/AppLayout.vue'
 
 defineOptions({ layout: AppLayout })
 
+// From the waitlist's "doors are open" email: the username you reserved.
+const props = defineProps<{ username?: string }>()
+
 const form = useForm({
-  username: '',
+  username: props.username ?? '',
   email_address: '',
   password: '',
 })

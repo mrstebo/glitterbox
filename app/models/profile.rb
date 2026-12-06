@@ -56,6 +56,9 @@ class Profile < ApplicationRecord
   # the original's metadata over, including a phone photo's GPS location.
   has_many :moderation_cases, dependent: :destroy
 
+  # Short posts to friends (see Bulletin).
+  has_many :bulletins, dependent: :destroy
+
   # Competitions entered, and the picks made in them.
   has_many :competition_entries, dependent: :destroy
   has_many :competition_votes, foreign_key: :voter_id, dependent: :delete_all
@@ -92,6 +95,7 @@ class Profile < ApplicationRecord
     uniqueness: true,
     format: { with: USERNAME_FORMAT, message: "can only use letters, numbers and dashes (3 to 30 of them)" },
     exclusion: { in: RESERVED_USERNAMES, message: "is already taken" }
+  validate :username_is_not_reserved, if: :will_save_change_to_username?
   validate :display_name_is_ok
   validates :about_me, length: { maximum: 5_000 }
   validate :theme_is_valid
@@ -254,6 +258,13 @@ class Profile < ApplicationRecord
       return if ProfileTheme.unlocked_patterns.key?(current.pattern)
 
       errors.add(:"theme.pattern", "#{ProfileTheme::SEASONAL_PATTERNS[current.pattern]} is only for its competition, and it isn't running")
+    end
+
+    # Someone on the waitlist is holding it (see WaitlistEntry), unless it's them.
+    def username_is_not_reserved
+      return unless WaitlistEntry.holding?(username, except_email: user&.email_address)
+
+      errors.add(:username, "is already taken")
     end
 
     # A perk pattern is only for founders. Like a seasonal one, it's only

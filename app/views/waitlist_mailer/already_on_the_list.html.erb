@@ -1,0 +1,6 @@
+<p>Hi!</p>
+<p>Someone (hopefully you) tried to join the Glitterbox waitlist again with this address. You're already on it, holding <strong>@<%= @entry.username %></strong>.</p>
+<% if @confirm_url %>
+  <p>You haven't confirmed it yet, though: <%= link_to "confirm my place", @confirm_url %> (within a day).</p>
+<% end %>
+<p><small><%= link_to "Leave the waitlist", @leave_url %></small></p>

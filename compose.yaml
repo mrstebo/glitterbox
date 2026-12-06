@@ -25,6 +25,9 @@ services:
       # Check pictures and text with machine-learning models that run in Rails.
       MODERATION_CLASSIFIER: local
       MODERATION_MODELS_DIR: /models
+      # Try the "doors open soon" landing page and waitlist with, e.g.
+      #   SIGNUPS_OPEN_AT=2027-03-01T00:00:00Z bin/box up
+      SIGNUPS_OPEN_AT: ${SIGNUPS_OPEN_AT:-}
     tty: true
     stdin_open: true
     depends_on:

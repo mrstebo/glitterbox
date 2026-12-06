@@ -24,6 +24,9 @@ class InertiaController < ApplicationController
     ModerationCase.waiting.count if resume_session&.user&.moderator?
   }
 
+  # Whether people can sign up yet (see Signups), for the header and home page.
+  inertia_share signups: -> { { open: Signups.open?, opens_at: Signups.opens_at&.iso8601, opening_day: Signups.opening_day } }
+
   # e.g. "glitterbox-profiles.localhost:3000", for showing people their page's address.
   inertia_share profile_domain: -> { ProfileHost.url("", request).delete_prefix(request.protocol).delete_prefix(".").delete_suffix("/") }
 end

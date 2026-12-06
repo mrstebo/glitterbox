@@ -1,0 +1,9 @@
+Hi!
+
+Someone (hopefully you) tried to join the Glitterbox waitlist again with this address. You're already on it, holding @<%= @entry.username %>.
+<% if @confirm_url %>
+You haven't confirmed it yet, though. Confirm here, within a day:
+
+<%= @confirm_url %>
+<% end %>
+Leave the waitlist: <%= @leave_url %>

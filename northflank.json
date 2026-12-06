@@ -10,7 +10,9 @@
   },
   "arguments": {
     "RAILS_MASTER_KEY": "set as an argument override on Northflank, never here",
-    "MODERATOR_EMAIL": ""
+    "MODERATOR_EMAIL": "",
+    "SMTP_USERNAME": "",
+    "SMTP_PASSWORD": ""
   },
   "spec": {
     "kind": "Workflow",
@@ -85,7 +87,7 @@
                 "kind": "SecretGroup",
                 "spec": {
                   "name": "production-secrets",
-                  "description": "The Rails master key, and the moderator db:seed promotes, from the template's argument overrides",
+                  "description": "The Rails master key, the moderator db:seed promotes, and the SES SMTP credentials, from the template's argument overrides",
                   "secretType": "environment",
                   "priority": 10,
                   "projectId": "${refs.project.id}",
@@ -93,7 +95,9 @@
                   "secrets": {
                     "variables": {
                       "RAILS_MASTER_KEY": "${args.RAILS_MASTER_KEY}",
-                      "MODERATOR_EMAIL": "${args.MODERATOR_EMAIL}"
+                      "MODERATOR_EMAIL": "${args.MODERATOR_EMAIL}",
+                      "SMTP_USERNAME": "${args.SMTP_USERNAME}",
+                      "SMTP_PASSWORD": "${args.SMTP_PASSWORD}"
                     }
                   }
                 },
@@ -133,7 +137,9 @@
                     "PROFILE_HOST": "glitterbox.page",
                     "SOLID_QUEUE_IN_PUMA": "1",
                     "MODERATION_CLASSIFIER": "local",
-                    "MODERATION_MODELS_DIR": "/rails/storage/models"
+                    "MODERATION_MODELS_DIR": "/rails/storage/models",
+                    "SIGNUPS_OPEN_AT": "2027-03-01T00:00:00Z",
+                    "SMTP_ADDRESS": "email-smtp.eu-west-2.amazonaws.com"
                   },
                   "healthChecks": [
                     {

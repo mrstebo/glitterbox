@@ -26,4 +26,26 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_registration_path
     assert_nil cookies[:session_id]
   end
+
+  test "before the doors open, you can't sign up" do
+    doors_open_at(1.month.from_now)
+
+    get new_registration_path
+    assert_redirected_to root_path
+
+    assert_no_difference "User.count" do
+      post registration_path, params: { username: "gaz", email_address: "gaz@example.com", password: "glitter123" }
+    end
+    assert_redirected_to root_path
+  end
+
+  test "signing up takes you off the waitlist, and you can have the name you held" do
+    doors_open_at(1.day.ago)
+    WaitlistEntry.create!(email: "gaz@example.com", username: "gaz", confirmed_at: 1.week.ago)
+
+    post registration_path, params: { username: "gaz", email_address: "gaz@example.com", password: "glitter123" }
+
+    assert_redirected_to edit_profile_path
+    assert_equal 0, WaitlistEntry.count
+  end
 end

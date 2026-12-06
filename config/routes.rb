@@ -28,6 +28,18 @@ Rails.application.routes.draw do
     resource :session
     resources :passwords, param: :token
     resource :registration, only: %i[ new create ]
+
+    # Before the doors open (see Signups): the waitlist.
+    resource :waitlist, only: :create
+    get "waitlist/confirm/:token", to: "waitlists#confirm", as: :confirm_waitlist
+    get "waitlist/leave/:token", to: "waitlists#show", as: :leave_waitlist
+    post "waitlist/leave/:token", to: "waitlists#destroy"
+    get "privacy", to: "pages#privacy"
+
+    # Bulletins: short posts to all your friends.
+    resources :bulletins, only: %i[ create destroy ] do
+      member { post :report }
+    end
     resource :profile, only: %i[ edit update ] do
       resource :avatar, only: %i[ create destroy ], module: :profiles
     end
@@ -58,6 +70,8 @@ Rails.application.routes.draw do
     resources :appeals, only: :create
     namespace :moderation do
       root "cases#index"
+      resources :announcements, only: %i[ index new create edit update ]
+      resources :waitlist, only: :index
       resources :competitions, only: %i[ index new create edit update ], param: :slug do
         member { post "entries/:entry_id/disqualify", action: :disqualify, as: :disqualify }
       end
