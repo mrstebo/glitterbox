@@ -9,7 +9,8 @@
     "runOnCreation": false
   },
   "arguments": {
-    "RAILS_MASTER_KEY": "set as an argument override on Northflank, never here"
+    "RAILS_MASTER_KEY": "set as an argument override on Northflank, never here",
+    "MODERATOR_EMAIL": ""
   },
   "spec": {
     "kind": "Workflow",
@@ -84,14 +85,15 @@
                 "kind": "SecretGroup",
                 "spec": {
                   "name": "production-secrets",
-                  "description": "The Rails master key, from the template's argument overrides",
+                  "description": "The Rails master key, and the moderator db:seed promotes, from the template's argument overrides",
                   "secretType": "environment",
                   "priority": 10,
                   "projectId": "${refs.project.id}",
                   "stageId": "${refs.production.id}",
                   "secrets": {
                     "variables": {
-                      "RAILS_MASTER_KEY": "${args.RAILS_MASTER_KEY}"
+                      "RAILS_MASTER_KEY": "${args.RAILS_MASTER_KEY}",
+                      "MODERATOR_EMAIL": "${args.MODERATOR_EMAIL}"
                     }
                   }
                 },
