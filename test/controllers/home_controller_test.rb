@@ -77,4 +77,27 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_equal "🚀", cards["tom"]["founder"]
     assert_equal "🥇", cards["daisy"]["founder"]
   end
+
+  test "signed in, the Hello box has your views, and bulletins come from friends" do
+    Friendship.create_between!(@stebo, @tom)
+    @stebo.update_columns(views_count: 42)
+    @tom.bulletins.create!(body: "Gig on Friday!", state: "shown")
+    @daisy.bulletins.create!(body: "Not a friend", state: "shown")
+    sign_in_as users(:one)
+
+    props = home_props
+
+    assert_equal 42, props.dig("me", "views")
+    assert_equal [ "Gig on Friday!" ], props["bulletins"].map { it["body"] }
+  end
+
+  test "signed out, there's no Hello box, and the sign-up date is shared" do
+    doors_open_at(Time.utc(2030, 3, 1))
+
+    props = home_props
+
+    assert_nil props["me"]
+    assert_nil props["bulletins"]
+    assert_equal false, props.dig("signups", "open")
+  end
 end

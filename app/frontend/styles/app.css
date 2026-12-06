@@ -24,20 +24,35 @@ body {
 
 a { color: var(--cyan); }
 
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem clamp(1rem, 4vw, 3rem);
-  border-bottom: 1px solid #ffffff14;
+/*
+ * The header, 2006-style: a big bar with the logo, a strapline and your
+ * account, then a row of links. Glitterbox's own colours, not anyone else's.
+ */
+.site-header { border-bottom: 2px solid var(--magenta); box-shadow: 0 2px 18px #ff00ff33; }
+.site-header-top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem;
+  padding: 0.9rem clamp(1rem, 4vw, 3rem);
+  background: linear-gradient(180deg, #2a0a3a, #14051f);
 }
-
-.site-header nav { display: flex; align-items: center; gap: 1rem; }
+.site-header-account { display: flex; align-items: center; gap: 1rem; margin-left: auto; }
+.strapline { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.strapline em { color: var(--magenta); font-style: normal; }
+.site-nav {
+  display: flex; flex-wrap: wrap; gap: 0.25rem 0;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  background: linear-gradient(180deg, #00c8d8, #007a8a);
+}
+.site-nav a {
+  padding: 0.4rem 0.9rem; color: #04141a; font-weight: 700; font-size: 0.9rem; text-decoration: none;
+  border-right: 1px solid #ffffff55;
+}
+.site-nav a:first-child { border-left: 1px solid #ffffff55; }
+.site-nav a:hover, .site-nav a:focus-visible { background: #ffffff40; }
+.site-nav .badge { margin-left: 0.3rem; }
 
 .logo {
   font-weight: 800;
-  font-size: 1.4rem;
+  font-size: 1.6rem;
   color: var(--magenta);
   text-decoration: none;
   text-shadow: 0 0 12px #ff00ff80;
@@ -45,9 +60,14 @@ a { color: var(--cyan); }
 .logo span { color: var(--cyan); text-shadow: 0 0 12px #00ffff80; }
 
 .site-main {
-  max-width: 64rem;
+  max-width: 80rem;
   margin: 0 auto;
-  padding: 2rem 1rem 4rem;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.site-footer {
+  display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap;
+  padding: 1.5rem 1rem 2.5rem; border-top: 1px solid #ffffff14; font-size: 0.85rem;
 }
 
 .button, .link-button {
@@ -418,3 +438,104 @@ button.card-upvote:hover, button.card-upvote:focus-visible { background: color-m
 .slug-field { display: flex; align-items: center; gap: 0.25rem; color: var(--muted); }
 .competition-form-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }
 .competition-banner { display: block; max-width: 70rem; margin: 1.5rem auto 0; text-align: center; text-decoration: none; color: inherit; border-color: var(--magenta); }
+
+/*
+ * The home page: a portal of boxes, like the social sites of 2006. Three
+ * columns on a wide screen (you, what's happening, the spotlight), stacking
+ * on a phone in that order, so the waitlist (or your Hello box) comes first.
+ */
+.portal { display: grid; gap: 1.25rem; align-items: start; }
+.portal-column { display: grid; gap: 1.25rem; min-width: 0; }
+@media (min-width: 60rem) {
+  .portal { grid-template-columns: 17rem minmax(0, 1fr) 16rem; }
+}
+
+.portal-box {
+  --tone: var(--magenta);
+  --tone-dark: #7a007a;
+  border: 2px solid var(--tone);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  box-shadow: inset 1px 1px 0 #ffffff22, inset -1px -1px 0 #00000066, 0 0 14px color-mix(in srgb, var(--tone) 25%, transparent);
+  overflow: hidden;
+}
+.portal-box[data-tone="cyan"] { --tone: var(--cyan); --tone-dark: #006a7a; }
+.portal-box[data-tone="gold"] { --tone: #ffd23f; --tone-dark: #8a6a00; }
+.portal-box[data-tone="purple"] { --tone: #b14dff; --tone-dark: #4a1a7a; }
+.portal-box-title {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  background: linear-gradient(180deg, var(--tone), var(--tone-dark));
+  border-bottom: 1px solid #00000066;
+}
+.portal-box-title h2 { margin: 0; font-size: 0.95rem; color: #0a0a0f; text-shadow: 0 1px 0 #ffffff55; letter-spacing: 0.01em; }
+.portal-box-body { display: grid; gap: 0.75rem; padding: 0.9rem; }
+.portal-box-body > p { margin: 0; }
+.small-button { padding: 0.25rem 0.8rem; font-size: 0.8rem; }
+.big-button { justify-self: start; padding: 0.8rem 1.8rem; font-size: 1.1rem; }
+
+.portal-form { display: grid; gap: 0.6rem; }
+.portal-form label { display: grid; gap: 0.25rem; font-size: 0.9rem; font-weight: 600; }
+.portal-form label.choice { display: flex; gap: 0.5rem; align-items: flex-start; font-weight: 400; }
+.portal-form input:not([type="checkbox"]), .portal-form textarea {
+  width: 100%; padding: 0.45rem 0.6rem; border: 1px solid #ffffff2a; border-radius: 0.3rem;
+  background: var(--bg); color: var(--text); font: inherit;
+}
+.portal-form button { justify-self: start; }
+.honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.pitch { display: grid; gap: 1rem; justify-items: center; text-align: center; padding: 1rem 0; }
+.pitch h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.8rem); }
+.pitch em { color: var(--magenta); font-style: normal; text-shadow: 0 0 16px #ff00ff80; }
+.pitch p { max-width: 34rem; margin: 0; color: var(--muted); }
+.pitch .big-button { justify-self: center; }
+
+.countdown { display: flex; gap: 0.6rem; }
+.countdown-part {
+  display: grid; justify-items: center; min-width: 4.2rem; padding: 0.5rem 0.4rem;
+  border: 2px solid var(--cyan); border-radius: 0.4rem; background: #00ffff12;
+}
+.countdown-part strong { font: 700 1.8rem/1 ui-monospace, monospace; color: var(--cyan); text-shadow: 0 0 10px #00ffff88; }
+.countdown-part small { color: var(--muted); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.08em; }
+
+.hello { display: flex; gap: 0.75rem; align-items: center; }
+.hello p { margin: 0; }
+.hello-avatar { width: 72px; height: 72px; border-radius: 0.4rem; border: 2px solid var(--cyan); object-fit: cover; flex: none; }
+.hello-name { font-weight: 700; font-size: 1.1rem; }
+.hello-url { font-size: 0.8rem; overflow-wrap: anywhere; }
+.hello-views { font-size: 0.9rem; }
+.hello-views strong { color: #ffd23f; font-size: 1.05rem; }
+.hello-links { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; font-size: 0.9rem; }
+.hello-links a { text-decoration: none; }
+.hello-alert { color: #ffd23f !important; font-weight: 700; }
+
+.bulletins { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+.bulletin { display: grid; gap: 0.3rem; padding-bottom: 0.75rem; border-bottom: 1px dashed #ffffff22; }
+.bulletin:last-child { border-bottom: 0; padding-bottom: 0; }
+.bulletin-author { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; text-decoration: none; }
+.bulletin-author img { width: 32px; height: 32px; border-radius: 0.3rem; object-fit: cover; }
+.bulletin-body { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.bulletin-meta { margin: 0; color: var(--muted); font-size: 0.8rem; }
+
+.announcement h3 { margin: 0 0 0.25rem; font-size: 1rem; color: #ffd23f; }
+.announcement-body { font-size: 0.9rem; }
+.announcement-body > :first-child { margin-top: 0; }
+.announcement-body > :last-child { margin-bottom: 0; }
+.announcement + .announcement { padding-top: 0.75rem; border-top: 1px dashed #ffffff22; }
+
+.spotlight-about { font-style: italic; color: var(--muted); font-size: 0.9rem; }
+.portal-right .profile-card { max-width: 12rem; justify-self: center; }
+.competition-emoji { font-size: 1.4rem; }
+.favourites-list { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.3rem; }
+.favourites-list li { display: flex; justify-content: space-between; gap: 0.5rem; }
+.favourites-list a { text-decoration: none; }
+
+.portal .card-grid { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+
+/* Moderators' waitlist page: a little bar chart, drawn with divs. */
+.waitlist-chart { display: flex; align-items: flex-end; gap: 3px; height: 8rem; padding: 0.5rem; border: 1px solid #ffffff22; border-radius: 0.4rem; }
+.waitlist-bar { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.waitlist-bar span { width: 100%; min-height: 2px; background: var(--cyan); border-radius: 2px 2px 0 0; }
+.waitlist-names { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.prose { max-width: 42rem; margin: 0 auto; }

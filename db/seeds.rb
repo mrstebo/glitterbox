@@ -132,6 +132,25 @@ if Rails.env.development?
       "sections" => { "main" => becky_layout["sections"].values.flatten, "side" => %w[competitions] } })
   end
 
+  # The home page: some news, some bulletins between friends, and view counts.
+  Announcement.find_or_create_by!(title: "The Grand Opening is coming! 🚀") do |a|
+    a.assign_attributes(starts_at: 1.day.ago,
+      body: "<p>Enter the <b>Grand Opening</b> to become one of Glitterbox's <i>founders</i>, with a badge and a gold pattern of your own.</p>")
+  end
+  if Bulletin.none?
+    [ [ "gaz", "Who's going to the gig on Saturday?? 🎸 Shout if you need a lift" ],
+      [ "becky", "New layout is UP!!! Go look and tell me what you think xox" ],
+      [ "sam", "Mixtape vol. 4 is done. You know where to find it 😎" ] ].each_with_index do |(name, body), i|
+      people[name].bulletins.create!(body:, state: "shown", created_at: (i * 5 + 2).hours.ago)
+    end
+  end
+  { "becky" => 1_284, "gaz" => 347, "sam" => 92, "joey" => 18 }.each { |name, views| people[name].update_columns(views_count: views) }
+
+  # Two people on the waitlist (for trying the landing page with SIGNUPS_OPEN_AT set).
+  { "waiting-wendy@example.com" => "wendy", "patient-pete@example.com" => "pete" }.each do |email, username|
+    WaitlistEntry.find_or_create_by!(email:) { it.assign_attributes(username:, confirmed_at: 2.days.ago) }
+  end
+
   # Moderation: a moderator (Stebo, if you've signed up as him, and a
   # made-up one), and a few things waiting in the queue.
   User.joins(:profile).where(profiles: { username: "stebo" }).update_all(moderator: true)
