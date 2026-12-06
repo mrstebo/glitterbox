@@ -1,4 +1,8 @@
 Rails.application.routes.draw do
+  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
+  # First, so it answers on any host, including the IP address Northflank's health checks use.
+  get "up" => "rails/health#show", as: :rails_health_check
+
   # Profiles, on their own host (see ProfileHost). Nothing from the app answers here.
   constraints(ProfileHost::Preview) do
     post "/", to: "profile_previews#create", as: :profile_preview
@@ -72,12 +76,12 @@ Rails.application.routes.draw do
     # Profiles used to live here. Send old links to their new home.
     get "u/:username", to: redirect { |params, request| ProfileHost.url(params[:username].downcase, request) }
 
-    # Redirect to localhost from 127.0.0.1 to use same IP address with Vite server
-    constraints(host: "127.0.0.1") do
-      get "(*path)", to: redirect { |params, req| "#{req.protocol}localhost:#{req.port}/#{params[:path]}" }
+    # Redirect to localhost from 127.0.0.1 to use same IP address with Vite server.
+    # Only in development: Northflank's health checks call 127.0.0.1 too.
+    if Rails.env.development?
+      constraints(host: "127.0.0.1") do
+        get "(*path)", to: redirect { |params, req| "#{req.protocol}localhost:#{req.port}/#{params[:path]}" }
+      end
     end
   end
-
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  get "up" => "rails/health#show", as: :rails_health_check
 end
