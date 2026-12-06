@@ -136,3 +136,16 @@ Profile.where.not(id: daisy.id).find_each do |profile|
 end
 
 puts "Daisy has #{daisy.friends.count} friends."
+
+# Glitterbox needs at least one moderator. MODERATOR_EMAIL names them, and it's
+# set on Northflank rather than here, so this public repo doesn't publish their
+# email address. They sign up like anyone else first: production can't send
+# password resets, so a made-up account would be one nobody could sign in to.
+if (moderator_email = ENV["MODERATOR_EMAIL"].presence)
+  if (moderator = User.find_by(email_address: moderator_email))
+    moderator.update!(moderator: true)
+    puts "MODERATOR_EMAIL's account is a moderator."
+  else
+    puts "Nobody has signed up with MODERATOR_EMAIL yet. Sign up, then run db:seed again."
+  end
+end
