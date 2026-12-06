@@ -9,8 +9,7 @@
     "runOnCreation": false
   },
   "arguments": {
-    "RAILS_MASTER_KEY": "set as an argument override on Northflank, never here",
-    "DEPLOY_WEBHOOK_TOKEN": "set as an argument override on Northflank, never here"
+    "RAILS_MASTER_KEY": "set as an argument override on Northflank, never here"
   },
   "spec": {
     "kind": "Workflow",
@@ -53,7 +52,7 @@
                   "description": "Builds the production image from the Dockerfile. Only the production workflow starts builds.",
                   "buildSource": "git",
                   "billing": {
-                    "buildPlan": "nf-compute-200"
+                    "buildPlan": "nf-compute-400-16"
                   },
                   "vcsData": {
                     "projectType": "github",
@@ -165,7 +164,7 @@
                   "name": "storage",
                   "spec": {
                     "accessMode": "ReadWriteOnce",
-                    "storageSize": 5120
+                    "storageSize": 6144
                   },
                   "mounts": [
                     {
@@ -199,9 +198,7 @@
                     {
                       "kind": "webhook",
                       "ref": "repo",
-                      "spec": {
-                        "token": "${args.DEPLOY_WEBHOOK_TOKEN}"
-                      }
+                      "spec": {}
                     }
                   ],
                   "apiVersion": "v1.2",
