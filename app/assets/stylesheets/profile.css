@@ -287,3 +287,53 @@
   display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; text-decoration: none;
   border: 1px solid var(--profile-accent); color: var(--profile-text); background: var(--profile-soft);
 }
+
+/* Competitions: everything this profile has entered, and how it did. */
+.glitterbox-profile .competitions ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.glitterbox-profile .competitions li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; }
+.glitterbox-profile .competitions a { color: var(--profile-accent); font-weight: 700; }
+.glitterbox-profile .competitions small { opacity: 0.7; }
+
+/*
+ * Founders: everyone who entered Glitterbox's launch competition gets a badge,
+ * and its top three get a medal and a shimmer. --medal is set from
+ * data-founder, which only ever holds gold, silver or bronze.
+ */
+.glitterbox-profile .founder-badge {
+  --medal: var(--profile-accent);
+  display: inline-flex; align-items: center; gap: 0.35rem; width: fit-content;
+  margin: 0.4rem 0 0; padding: 0.15rem 0.7rem; border-radius: 999px;
+  font-size: 0.85rem; font-weight: 700; color: var(--profile-text);
+  border: 1px solid var(--medal); background: color-mix(in srgb, var(--medal) 25%, transparent);
+}
+.glitterbox-profile { --medal: var(--profile-accent); }
+.glitterbox-profile[data-founder="gold"] { --medal: #ffd23f; }
+.glitterbox-profile[data-founder="silver"] { --medal: #dfe7f0; }
+.glitterbox-profile[data-founder="bronze"] { --medal: #e08a4f; }
+.glitterbox-profile .founder-badge[data-medal] { --medal: inherit; }
+
+/* The top three: a light sweeping across the badge, and the picture glowing in the medal's colour. */
+.glitterbox-profile[data-founder] .founder-badge {
+  background:
+    linear-gradient(110deg, transparent 30%, #ffffffaa 50%, transparent 70%) 0 0 / 250% 100%,
+    color-mix(in srgb, var(--medal) 35%, transparent);
+  animation: glitterbox-founder-sheen 3.5s ease-in-out infinite;
+}
+.glitterbox-profile[data-founder] .avatar {
+  border-color: var(--medal);
+  animation: glitterbox-founder-glow 3.5s ease-in-out infinite;
+}
+.glitterbox-profile[data-founder] .profile > header h1 {
+  text-shadow: 0 0 14px color-mix(in srgb, var(--medal) 70%, transparent);
+}
+@keyframes glitterbox-founder-sheen {
+  0% { background-position: 120% 0, 0 0; }
+  60%, 100% { background-position: -120% 0, 0 0; }
+}
+@keyframes glitterbox-founder-glow {
+  0%, 100% { box-shadow: 0 0 12px color-mix(in srgb, var(--medal) 60%, transparent); }
+  50% { box-shadow: 0 0 30px 6px color-mix(in srgb, var(--medal) 80%, transparent), 0 0 3px #fff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitterbox-profile[data-founder] :is(.founder-badge, .avatar) { animation: none; }
+}

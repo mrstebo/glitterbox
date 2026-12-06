@@ -1,0 +1,23 @@
+<%# Every finished competition this profile's owner entered, and how they did.
+    It's worked out from their entries, never typed in, so it can't be faked. %>
+<% entries = saved_profile(profile)&.competition_history.to_a %>
+<% if entries.any? %>
+  <section class="widget competitions">
+    <h2><%= display_name_tag(profile) %>'s Competitions</h2>
+    <ul>
+      <% entries.each do |entry| %>
+        <% competition = entry.competition %>
+        <li>
+          <span class="competition-emoji" aria-hidden="true"><%= competition.theme_details[:emoji] %></span>
+          <%= link_to competition.title, ProfileHost.url(entry.profile.username, request, entry.path) %>
+          <% if entry.place %>
+            <strong class="competition-place"><%= CompetitionEntriesHelper::MEDALS[entry.place] %> <%= CompetitionEntriesHelper::PLACES[entry.place] %></strong>
+          <% else %>
+            <span class="competition-place">Entered</span>
+          <% end %>
+          <small><%= competition.finished_at.strftime("%B %Y") %></small>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

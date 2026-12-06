@@ -18,7 +18,8 @@ class ProfileLayout
     "about_me" => "About me",
     "interests" => "Interests",
     "now_playing" => "Now playing",
-    "top_friends" => "Top 8"
+    "top_friends" => "Top 8",
+    "competitions" => "Competitions"
   }.freeze
 
   DEFAULT = { "template" => "single", "sections" => { "main" => %w[mood about_me top_friends interests now_playing] } }.freeze

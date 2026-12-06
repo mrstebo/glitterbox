@@ -3,7 +3,34 @@ module ProfilesHelper
   # The colours come from theme_stylesheet_path.
   def profile_theme_attributes(profile)
     theme = displayable_theme(profile)
-    { class: "glitterbox-profile", data: { font: theme.font, pattern: theme.pattern } }
+    # The launch's top three shimmer (see profile.css). Only a name from FOUNDER_MEDALS gets in.
+    medal = FOUNDER_MEDALS[saved_profile(profile)&.founder_place]
+    { class: "glitterbox-profile", data: { font: theme.font, pattern: theme.pattern, founder: medal } }
+  end
+
+  # The saved profile behind what's on the page: a competition entry's
+  # snapshot and the editor's preview aren't saved, but their owner is.
+  def saved_profile(profile)
+    return profile.entry.profile if profile.entry
+    return profile if profile.persisted?
+
+    Profile.find_by(username: profile.username)
+  end
+
+  FOUNDER_MEDALS = { 1 => "gold", 2 => "silver", 3 => "bronze" }.freeze
+  FOUNDER_EMOJI = { 1 => "🥇", 2 => "🥈", 3 => "🥉" }.freeze
+
+  # The badge under a founder's name: 🚀 for everyone who entered the launch,
+  # and a medal for its top three.
+  def founder_badge(profile)
+    founder = saved_profile(profile)
+    return unless founder&.founder?
+
+    place = founder.founder_place
+    title = place ? "#{CompetitionEntriesHelper::PLACES[place]} in Glitterbox's launch competition" : "Entered Glitterbox's launch competition"
+    tag.p(class: "founder-badge", data: { medal: FOUNDER_MEDALS[place] }, title:) do
+      tag.span(FOUNDER_EMOJI.fetch(place, "🚀"), aria: { hidden: true }) + " Founder"
+    end
   end
 
   # A stylesheet that sets the theme's colours. The theme is in the query string,

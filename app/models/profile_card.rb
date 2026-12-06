@@ -3,12 +3,16 @@
 # always up to date: no screenshots to take, store or keep fresh.
 class ProfileCard
   # voted: the profiles the person looking has upvoted, or nil if they aren't signed in.
-  def initialize(profile, request, voted: nil, me: nil)
+  # founders: Profile.founder_places, worked out once for a page of cards.
+  def initialize(profile, request, voted: nil, me: nil, founders: {})
     @profile = profile
     @request = request
     @voted = voted
     @me = me
+    @founder = founders.key?(profile.id) ? FOUNDER_BADGES.fetch(founders[profile.id], "🚀") : nil
   end
+
+  FOUNDER_BADGES = { 1 => "🥇", 2 => "🥈", 3 => "🥉" }.freeze
 
   def to_h
     theme = @profile.theme.valid? ? @profile.theme : ProfileTheme.new
@@ -22,6 +26,8 @@ class ProfileCard
       # Colours are hex values that passed validation. They're set as CSS
       # custom properties by the browser (see ProfileCard.vue), never pasted into HTML.
       theme: { accent: theme.accent, text: theme.text, background: theme.background, font: theme.font, pattern: theme.pattern },
+      # 🚀 for a founder, or a medal for the launch's top three (see Profile#founder?).
+      founder: @founder,
       upvotes: @profile.upvotes_count,
       # true or false for someone signed in (and nil on their own card), nil for everyone else.
       voted: (@voted.include?(@profile.id) if @voted && @profile != @me),

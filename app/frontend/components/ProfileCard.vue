@@ -34,6 +34,7 @@ const toggleUpvote = () => {
     <a :href="card.profile_url" class="card-link card-name"><DisplayName :name="card.name" /></a>
     <span class="card-username">@{{ card.username }}</span>
     <span class="card-extras">
+      <span v-if="card.founder" class="card-founder" title="A Glitterbox founder">{{ card.founder }}</span>
       <span v-if="card.mood" :title="`Feeling ${card.mood.name}`">{{ card.mood.emoji }}</span>
       <span v-if="card.playing" title="Has a song on their profile">♫</span>
       <small v-if="note">{{ note }}</small>

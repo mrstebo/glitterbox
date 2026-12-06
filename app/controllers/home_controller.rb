@@ -35,7 +35,11 @@ class HomeController < InertiaController
     end
 
     def cards(profiles)
-      profiles.includes(avatar_attachment: :blob).map { ProfileCard.new(it, request, voted:, me:).to_h }
+      profiles.includes(avatar_attachment: :blob).map { ProfileCard.new(it, request, voted:, me:, founders:).to_h }
+    end
+
+    def founders
+      @founders ||= Profile.founder_places
     end
 
     # Which profiles you've upvoted, so the cards can say.

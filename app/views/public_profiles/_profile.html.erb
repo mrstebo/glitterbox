@@ -6,6 +6,7 @@
     <% end %>
     <h1><%= display_name_tag(profile) %></h1>
     <p class="username">@<%= profile.username %></p>
+    <%= founder_badge(profile) %>
     <%# Trophies from competitions, each linking to the entry that won it. %>
     <% if profile.persisted? && (trophies = profile.trophies.to_a).any? %>
       <ul class="trophies">

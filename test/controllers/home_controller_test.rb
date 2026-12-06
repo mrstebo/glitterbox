@@ -65,4 +65,16 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
   test "signed out, cards don't ask" do
     assert_equal [ nil ], home_props["random"].map { it["voted"] }.uniq
   end
+
+  test "founders' cards say so, with a medal for the launch's top three" do
+    launch = make_competition(:entries, theme: "launch", title: "Grand Opening")
+    [ @tom, @daisy ].each { TextCheckJob.perform_now(it.id) }
+    CompetitionEntry.enter!(launch, @tom)
+    CompetitionEntry.enter!(launch, @daisy).update_columns(place: 1)
+
+    cards = home_props["random"].index_by { it["username"] }
+
+    assert_equal "🚀", cards["tom"]["founder"]
+    assert_equal "🥇", cards["daisy"]["founder"]
+  end
 end

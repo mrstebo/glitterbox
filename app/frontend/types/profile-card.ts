@@ -9,6 +9,9 @@ export type ProfileCardData = {
   mood: { name: string; emoji: string } | null
   playing: boolean
   theme: { accent: string; text: string; background: string; font: string; pattern: string }
+  // 🚀 for a founder (they entered Glitterbox's launch competition), or a medal
+  // for its top three. Absent on competition entries' cards.
+  founder?: string | null
   upvotes: number
   // Whether you've upvoted it: null when you're signed out, or it's your own.
   voted: boolean | null
