@@ -109,6 +109,29 @@ if Rails.env.development?
   palettes = Competition::THEMES["halloween"][:palettes]
   %w[gaz becky sam joey].each_with_index { |name, i| dress_up.(halloween, people[name], palettes[i % palettes.size]) } if halloween.entries.none?
 
+  # Glitterbox's launch, long finished: everyone who entered is a founder.
+  # Becky won it, and Gaz, Sam and Joey took part.
+  launch = Competition.find_or_create_by!(slug: "grand-opening") do |c|
+    c.assign_attributes(title: "Grand Opening", theme: "launch", description: "Glitterbox is open! Enter to be one of its founders.",
+      entries_open_at: 26.days.ago, voting_opens_at: 3.weeks.ago, voting_closes_at: 2.weeks.ago)
+  end
+  unless launch.finished?
+    palettes = Competition::THEMES["launch"][:palettes]
+    entries = %w[becky gaz sam joey].each_with_index.to_h { |name, i| [ name, dress_up.(launch, people[name], palettes[i % palettes.size]) ] }
+    { "gaz" => "becky", "joey" => "becky" }.each do |voter, entry|
+      launch.votes.find_or_initialize_by(voter: people[voter])
+        .tap { it.assign_attributes(entry: entries[entry], ip_address: "192.0.2.#{people.keys.index(voter) + 10}") }.save!(validate: false)
+    end
+    launch.count!(now: launch.voting_closes_at + 5.minutes)
+  end
+  # Joey wears his founder's gold, and Becky shows off her wins.
+  people["joey"].update!(theme: people["joey"].theme.to_h.merge("pattern" => "founder"))
+  becky_layout = people["becky"].layout.to_h
+  unless becky_layout["sections"].values.flatten.include?("competitions")
+    people["becky"].update!(layout: { "template" => "sidebar-right",
+      "sections" => { "main" => becky_layout["sections"].values.flatten, "side" => %w[competitions] } })
+  end
+
   # Moderation: a moderator (Stebo, if you've signed up as him, and a
   # made-up one), and a few things waiting in the queue.
   User.joins(:profile).where(profiles: { username: "stebo" }).update_all(moderator: true)
