@@ -118,7 +118,11 @@
                       "name": "http",
                       "internalPort": 8080,
                       "public": true,
-                      "protocol": "HTTP"
+                      "protocol": "HTTP",
+                      "domains": [
+                        "glitterbox.mrstebo.co.uk",
+                        "*.glitterbox.page"
+                      ]
                     }
                   ],
                   "runtimeEnvironment": {
