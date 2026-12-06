@@ -24,14 +24,21 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  # config.assume_ssl = true
+  # Northflank's load balancer handles HTTPS and talks plain HTTP to the app.
+  config.assume_ssl = true
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  # config.force_ssl = true
+  config.force_ssl = true
 
-  # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  # Skip http-to-https redirect for the health check, which Northflank calls over plain HTTP.
+  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+
+  # Cookies named __Host-… can only be set by this exact host, over HTTPS, for
+  # the whole site. So nothing on another mrstebo.co.uk subdomain can plant a
+  # cookie that shadows ours (cookie tossing). Browsers refuse them over plain
+  # HTTP, which is why development and tests keep the ordinary names.
+  config.session_store :cookie_store, key: "__Host-glitterbox_session"
+  config.x.session_cookie = :"__Host-session_id"
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]

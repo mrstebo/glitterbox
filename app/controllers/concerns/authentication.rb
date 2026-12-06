@@ -12,6 +12,10 @@ module Authentication
     end
   end
 
+  # The signed cookie that holds someone's session id. It's __Host-session_id
+  # in production (see config/environments/production.rb).
+  def self.cookie_name = Rails.configuration.x.session_cookie.presence || :session_id
+
   private
     def authenticated?
       resume_session
@@ -26,7 +30,7 @@ module Authentication
     end
 
     def find_session_by_cookie
-      Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+      Session.find_by(id: cookies.signed[Authentication.cookie_name]) if cookies.signed[Authentication.cookie_name]
     end
 
     def request_authentication
@@ -41,12 +45,12 @@ module Authentication
     def start_new_session_for(user)
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
         Current.session = session
-        cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }
+        cookies.signed.permanent[Authentication.cookie_name] = { value: session.id, httponly: true, same_site: :lax }
       end
     end
 
     def terminate_session
       Current.session.destroy
-      cookies.delete(:session_id)
+      cookies.delete(Authentication.cookie_name)
     end
 end
