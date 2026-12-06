@@ -19,11 +19,13 @@ cd "$(dirname "$0")/.."
 body="$(ruby -rjson -e 't = JSON.parse(File.read("northflank.json")); t.delete("$schema"); print JSON.generate(t)')"
 
 echo "Updating the glitterbox template from northflank.json"
-northflank update template --templateId glitterbox --input "${body}" --quiet
+# Its reply includes the argument overrides, secrets and all, so never print it.
+northflank update template --templateId glitterbox --input "${body}" --quiet > /dev/null
 
 if [ "${1:-}" = "--check" ]; then
   exit 0
 fi
 
 echo "Running it"
-northflank run template --templateId glitterbox --input '{}'
+northflank run template --templateId glitterbox --input '{}' --output json |
+  ruby -rjson -e 'run = JSON.parse($stdin.read); run = run["data"] || run; puts "Template run #{run["id"]}: #{run["status"]}"'
