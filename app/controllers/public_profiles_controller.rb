@@ -22,6 +22,8 @@ class PublicProfilesController < ProfileHostController
 
   def show
     @profile = Profile.find_by!(username: ProfileHost.subdomain(request))
-    render :suspended if @profile.suspended?
+    return render(:suspended) if @profile.suspended?
+
+    ProfileViews.count!(@profile, request)
   end
 end
