@@ -41,4 +41,20 @@ class CompetitionsTest < ApplicationSystemTestCase
     assert_text "✅ your pick"
     assert_equal [ tom ], @competition.votes.map { it.entry.profile }
   end
+
+  test "founders can wear the Founder pattern, and nobody else can" do
+    sign_in_through_the_browser(users(:one))
+    visit_the_editor
+    assert_no_selector "input[name=pattern][value=founder]", visible: :all
+
+    launch = make_competition(:entries, theme: "launch", title: "Grand Opening")
+    TextCheckJob.perform_now(@stebo.id)
+    CompetitionEntry.enter!(launch, @stebo)
+    visit_the_editor
+    find("label.pattern", text: "Founder gold").click
+    click_button "Save"
+
+    assert_text "Profile saved."
+    assert_equal "founder", @stebo.reload.theme.pattern
+  end
 end

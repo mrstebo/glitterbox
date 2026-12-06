@@ -39,7 +39,8 @@ class ProfilesController < InertiaController
 
   private
     # Seasonal patterns you can pick (while their competition is running),
-    # plus the one you're already using, if it's seasonal: you keep it.
+    # plus the one you're already using, if it's seasonal: you keep it. Then
+    # any you've earned.
     def seasonal_props
       unlocked = ProfileTheme.unlocked_patterns
       kept = profile.theme.seasonal? && !unlocked.key?(profile.theme.pattern) ? [ profile.theme.pattern ] : []
@@ -47,7 +48,14 @@ class ProfilesController < InertiaController
         details = competition.theme_details
         { pattern:, name: ProfileTheme::SEASONAL_PATTERNS[pattern], emoji: details[:emoji], competition: competition.title,
           slug: competition.slug, palettes: details[:palettes] }
-      end + kept.map { { pattern: it, name: ProfileTheme::SEASONAL_PATTERNS[it], emoji: "✨", competition: nil, slug: nil, palettes: [] } }
+      end + kept.map { { pattern: it, name: ProfileTheme::SEASONAL_PATTERNS[it], emoji: "✨", competition: nil, slug: nil, palettes: [] } } + perk_props
+    end
+
+    # Founders' own patterns, for good. Anyone already using one keeps it too.
+    def perk_props
+      perks = profile.founder? ? ProfileTheme::PERK_PATTERNS.keys : []
+      perks |= [ profile.theme.pattern ] if profile.theme.perk?
+      perks.map { { pattern: it, name: ProfileTheme::PERK_PATTERNS[it], emoji: "🚀", competition: nil, slug: nil, palettes: [] } }
     end
 
     def profile

@@ -64,7 +64,7 @@ class Moderation::CompetitionsController < InertiaController
           %w[entries_open_at voting_opens_at voting_closes_at].to_h { [ it, competition[it]&.strftime("%Y-%m-%dT%H:%M") ] }
         ),
         editing: competition.persisted?,
-        themes: Competition::THEMES.transform_values { { name: it[:name], emoji: it[:emoji], pattern: ProfileTheme::SEASONAL_PATTERNS[it[:pattern]] } }
+        themes: Competition::THEMES.transform_values { { name: it[:name], emoji: it[:emoji], pattern: ProfileTheme::SEASONAL_PATTERNS[it[:pattern]], launch: it[:launch] == true } }
       }
     end
 end

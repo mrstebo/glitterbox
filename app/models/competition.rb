@@ -19,8 +19,14 @@ class Competition < ApplicationRecord
     "valentines" => { name: "Valentine's", emoji: "💘", pattern: "hearts",
                       palettes: [ %w[#ff4d8d #fff0f5 #2b0716], %w[#ff9ecb #ffffff #3a0a2a], %w[#e8174a #fff5f7 #fff0f4] ] },
     "summer" => { name: "Summer", emoji: "☀️", pattern: "sunshine",
-                  palettes: [ %w[#ffb000 #fffbe8 #00466b], %w[#ff5f5f #fff6e9 #ffe9b8], %w[#00d1b2 #f0fffc #073b4c] ] }
+                  palettes: [ %w[#ffb000 #fffbe8 #00466b], %w[#ff5f5f #fff6e9 #ffe9b8], %w[#00d1b2 #f0fffc #073b4c] ] },
+    # Glitterbox's own launch: a one-off. Everyone who enters it is a founder,
+    # with perks they keep for good (see Profile#founder?).
+    "launch" => { name: "Launch", emoji: "🚀", pattern: "confetti", launch: true,
+                  palettes: [ %w[#ffd23f #fff8e1 #1a0a24], %w[#00ffff #eafcff #0a0a1f], %w[#ff00ff #fff0ff #14002a] ] }
   }.freeze
+
+  LAUNCH_THEMES = THEMES.select { _2[:launch] }.keys.freeze
 
   PHASES = %w[upcoming entries voting counting finished].freeze
 
@@ -36,6 +42,7 @@ class Competition < ApplicationRecord
   validates :theme, inclusion: { in: THEMES.keys, message: "isn't one of the themes" }
   validates :entries_open_at, :voting_opens_at, :voting_closes_at, presence: true
   validate :dates_in_order
+  validate :only_one_launch, if: :launch?
 
   before_validation -> { self.slug = title if slug.blank? && title.present? }
 
@@ -43,6 +50,7 @@ class Competition < ApplicationRecord
   scope :running, ->(now = Time.current) { where(entries_open_at: ..now, voting_closes_at: now..) }
   scope :upcoming, ->(now = Time.current) { where(entries_open_at: now..) }
   scope :finished, -> { where.not(finished_at: nil) }
+  scope :launch, -> { where(theme: LAUNCH_THEMES) }
   scope :to_count, ->(now = Time.current) { where(finished_at: nil, voting_closes_at: ...now) }
 
   def to_param = slug
@@ -61,6 +69,7 @@ class Competition < ApplicationRecord
   def theme_details = THEMES.fetch(theme)
   def pattern = theme_details[:pattern]
   def name_with_emoji = "#{theme_details[:emoji]} #{title}"
+  def launch? = LAUNCH_THEMES.include?(theme)
 
   # Works out the places from the votes that count (see VoteRules), once
   # voting has closed. Ties share a place: two firsts, then a third.
@@ -85,5 +94,10 @@ class Competition < ApplicationRecord
 
       errors.add(:voting_opens_at, "must be after entries open") unless voting_opens_at > entries_open_at
       errors.add(:voting_closes_at, "must be after voting opens") unless voting_closes_at > voting_opens_at
+    end
+
+    # There's only one launch, so only one set of founders.
+    def only_one_launch
+      errors.add(:theme, "is a one-off, and Glitterbox has already launched") if Competition.launch.where.not(id:).exists?
     end
 end

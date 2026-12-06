@@ -34,10 +34,17 @@ class ProfileTheme
     "cobwebs" => "Cobwebs",
     "snowfall" => "Snowfall",
     "hearts" => "Hearts",
-    "sunshine" => "Sunshine"
+    "sunshine" => "Sunshine",
+    "confetti" => "Confetti"
   }.freeze
 
-  ALL_PATTERNS = PATTERNS.merge(SEASONAL_PATTERNS).freeze
+  # Patterns you earn, and keep for good: only founders, who entered the launch
+  # competition, can pick these (see Profile#founder?).
+  PERK_PATTERNS = {
+    "founder" => "Founder gold"
+  }.freeze
+
+  ALL_PATTERNS = PATTERNS.merge(SEASONAL_PATTERNS, PERK_PATTERNS).freeze
 
   COLOURS = %i[accent text background].freeze
 
@@ -63,6 +70,7 @@ class ProfileTheme
   def to_h = attributes
 
   def seasonal? = SEASONAL_PATTERNS.key?(pattern)
+  def perk? = PERK_PATTERNS.key?(pattern)
 
   # The seasonal patterns that can be picked right now, and the competition each is for.
   def self.unlocked_patterns(now = Time.current)

@@ -113,6 +113,39 @@ class Profile < ApplicationRecord
       .includes(:competition).order("competitions.finished_at DESC")
   end
 
+  # Every competition entered (and not disqualified from) that's finished,
+  # newest first, for the Competitions widget. It's worked out from the
+  # entries, so nobody can claim a win they didn't get.
+  def competition_history
+    competition_entries.standing.joins(:competition).merge(Competition.finished)
+      .includes(:competition).order("competitions.finished_at DESC")
+  end
+
+  # Founders entered Glitterbox's launch competition, and weren't disqualified.
+  # It's the entry itself that makes them a founder, so there's no flag to keep
+  # in step: disqualify the entry and the perks go with it.
+  def founder_entry
+    return @founder_entry if defined?(@founder_entry)
+
+    @founder_entry = competition_entries.standing.joins(:competition).merge(Competition.launch).first
+  end
+
+  def founder? = founder_entry.present?
+
+  # 1, 2 or 3 for the launch's top three, once it's been counted.
+  def founder_place = founder_entry&.place
+
+  # Every founder's profile id, and their place (nil if they didn't place),
+  # in one query, for pages that show lots of profiles.
+  def self.founder_places
+    CompetitionEntry.standing.joins(:competition).merge(Competition.launch).pluck(:profile_id, :place).to_h
+  end
+
+  def reload(...)
+    remove_instance_variable(:@founder_entry) if defined?(@founder_entry)
+    super
+  end
+
   # Profiles we'd happily show to strangers: not suspended, nothing hidden by
   # moderation, and nothing waiting for a moderator. hidden_parts is a JSON
   # column, so ask SQLite how long the array is (comparing it with [] matches
@@ -211,6 +244,7 @@ class Profile < ApplicationRecord
       current = theme
       current.errors.each { |error| errors.add(:"theme.#{error.attribute}", error.full_message) } unless current.valid?
       seasonal_pattern_is_unlocked(current)
+      perk_pattern_is_earned(current)
     end
 
     # A seasonal pattern can only be picked while its competition is running.
@@ -220,6 +254,15 @@ class Profile < ApplicationRecord
       return if ProfileTheme.unlocked_patterns.key?(current.pattern)
 
       errors.add(:"theme.pattern", "#{ProfileTheme::SEASONAL_PATTERNS[current.pattern]} is only for its competition, and it isn't running")
+    end
+
+    # A perk pattern is only for founders. Like a seasonal one, it's only
+    # checked when it changes.
+    def perk_pattern_is_earned(current)
+      return unless current.perk? && current.pattern != ProfileTheme.load(attribute_in_database(:theme)).pattern
+      return if founder?
+
+      errors.add(:"theme.pattern", "#{ProfileTheme::PERK_PATTERNS[current.pattern]} is only for Glitterbox's founders")
     end
 
     # The content type comes from the file's actual bytes (Active Storage sniffs

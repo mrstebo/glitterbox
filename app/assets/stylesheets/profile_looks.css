@@ -131,3 +131,36 @@
   background-size: 100% 100%, 100% 100%;
   background-repeat: no-repeat;
 }
+
+/*
+ * The launch competition's pattern: confetti. Each layer is one colour of
+ * flake (a squashed ellipse, some lying down, some standing up), tiled at a
+ * different size, so they never line up into rows.
+ */
+:is(.glitterbox-profile, .profile-card)[data-pattern="confetti"] {
+  background-image:
+    radial-gradient(ellipse 6px 2.5px at 30% 40%, var(--profile-accent) 95%, transparent),
+    radial-gradient(ellipse 2.5px 6px at 70% 20%, #ffd23f 95%, transparent),
+    radial-gradient(ellipse 6px 2.5px at 60% 75%, #00ffff 95%, transparent),
+    radial-gradient(ellipse 2.5px 5px at 15% 85%, #ff2a6d 95%, transparent),
+    radial-gradient(circle at 50% 50%, var(--profile-soft) 0 2.5px, transparent 3px);
+  background-size: 83px 83px, 67px 67px, 101px 101px, 59px 59px, 31px 31px;
+}
+
+/*
+ * The founders' pattern (a perk: see ProfileTheme::PERK_PATTERNS): little gold
+ * starbursts, and sparkles. A burst is rays from a point, like the sunshine
+ * pattern's, with the background painted back over everything but the middle
+ * of each tile, so the rays stay short. (Layers are listed top first, so the
+ * sparkles go above that cover.)
+ */
+:is(.glitterbox-profile, .profile-card)[data-pattern="founder"] {
+  --founder-gold: color-mix(in srgb, #ffd23f 55%, var(--profile-background));
+  background-image:
+    radial-gradient(circle at 20% 80%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 75% 25%, var(--profile-accent) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 50% 50%, #ffd23f 0 2.5px, transparent 3px),
+    radial-gradient(circle at 50% 50%, transparent 0 14px, var(--profile-background) 26px),
+    repeating-conic-gradient(from 0deg at 50% 50%, var(--founder-gold) 0 6deg, transparent 6deg 30deg);
+  background-size: 70px 70px, 50px 50px, 120px 120px, 120px 120px, 120px 120px;
+}
