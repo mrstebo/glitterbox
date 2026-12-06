@@ -59,11 +59,11 @@ const error = (field: keyof Fields) => form.errors[field] && [form.errors[field]
       <label v-for="(theme, key) in themes" :key="key" class="choice">
         <input v-model="form.theme" type="radio" name="theme" :value="key" />
         {{ theme.emoji }} {{ theme.name }} <small class="hint">(unlocks {{ theme.pattern }})</small>
-        <small v-if="theme.launch" class="hint">
-          A one-off: everyone who enters becomes a founder, with a badge and the Founder gold pattern for good, and
-          the top three get medals.
-        </small>
       </label>
+      <small v-if="themes[form.theme]?.launch" class="hint">
+        🚀 A one-off: everyone who enters becomes a founder, with a badge and the Founder gold pattern for good, and
+        the top three get medals.
+      </small>
     </fieldset>
 
     <label>
