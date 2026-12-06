@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Deploys a commit to production: starts Northflank's production workflow
+# (build, then release) through its webhook, and waits for it to finish, so
+# the GitHub Actions job goes red if the deploy fails. Used by the deploy job in
+# .github/workflows/ci.yml, which only runs for post-* tags once the tests pass.
+#
+#   NORTHFLANK_WEBHOOK_URL  the workflow's webhook. Secret: anyone with it can deploy.
+#   NORTHFLANK_API_TOKEN    an API token that can read the workflow's runs
+#   NORTHFLANK_PROJECT_ID   e.g. glitterbox
+#   NORTHFLANK_WORKFLOW_ID  e.g. production-release
+#   DEPLOY_SHA              the commit to build and release
+#   DEPLOY_NAME             names the run, e.g. post-13 (letters, digits and hyphens)
+set -euo pipefail
+
+: "${NORTHFLANK_WEBHOOK_URL:?}" "${NORTHFLANK_API_TOKEN:?}" "${NORTHFLANK_PROJECT_ID:?}" "${NORTHFLANK_WORKFLOW_ID:?}"
+: "${DEPLOY_SHA:?}" "${DEPLOY_NAME:?}"
+
+api="${NORTHFLANK_API_URL:-https://api.northflank.com}/v1/projects/${NORTHFLANK_PROJECT_ID}/workflows/${NORTHFLANK_WORKFLOW_ID}/runs"
+poll_seconds="${POLL_SECONDS:-20}"
+timeout_seconds="${TIMEOUT_SECONDS:-2400}"
+
+# Run names can only have letters, digits, hyphens and spaces. A re-run of the
+# same job gets a new name, so we never pick up the previous attempt's run.
+name="$(echo "${DEPLOY_NAME}-${GITHUB_RUN_ATTEMPT:-1}" | tr -c 'a-zA-Z0-9-\n' '-')"
+
+northflank() { curl --fail-with-body --silent --show-error -H "Authorization: Bearer ${NORTHFLANK_API_TOKEN}" "$@"; }
+
+echo "Starting Northflank's production workflow for ${DEPLOY_SHA} (${name})"
+response="$(curl --fail-with-body --silent --show-error -G -X POST "${NORTHFLANK_WEBHOOK_URL}" \
+  --data-urlencode "repo.branch=main" \
+  --data-urlencode "repo.sha=${DEPLOY_SHA}" \
+  --data-urlencode "name=${name}")"
+
+run_id="$(jq -r '.data.id // .id // empty' <<<"${response}")"
+if [ -z "${run_id}" ]; then
+  # The webhook doesn't always say which run it started, so find it by name.
+  run_id="$(northflank "${api}?per_page=20" | jq -r --arg name "${name}" '(.data.runs // [])[] | select(.name == $name) | .id' | head -n 1)"
+fi
+if [ -z "${run_id}" ]; then
+  echo "::error::Couldn't find the Northflank run that was just started"
+  exit 1
+fi
+
+deadline=$((SECONDS + timeout_seconds))
+while true; do
+  run="$(northflank "${api}/${run_id}")"
+  status="$(jq -r '.data.status' <<<"${run}")"
+  concluded="$(jq -r '.data.concluded' <<<"${run}")"
+  echo "Run ${run_id}: ${status}"
+
+  if [ "${concluded}" = "true" ]; then
+    if [ "${status}" = "success" ]; then
+      echo "Deployed."
+      exit 0
+    fi
+    # Say which steps failed, and why.
+    jq -r '.. | objects | select(.response?.status? == "failure")
+      | "::error::\(.ref // .kind // "A step") failed: \(.response.error.message // "no message")"' <<<"${run}" || true
+    echo "::error::The Northflank run finished as ${status}"
+    exit 1
+  fi
+
+  if [ "${SECONDS}" -ge "${deadline}" ]; then
+    echo "::error::Gave up waiting for the Northflank run after $((timeout_seconds / 60)) minutes"
+    exit 1
+  fi
+  sleep "${poll_seconds}"
+done

@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [ main ]
+    # Each post's tag (post-13, …) deploys that post's code, once it passes.
+    tags: [ "post-*" ]
 
 jobs:
   scan_ruby:
@@ -149,3 +151,37 @@ jobs:
           name: screenshots
           path: ${{ github.workspace }}/tmp/screenshots
           if-no-files-found: ignore
+
+  # Northflank builds and releases; this starts it and waits, so a failed
+  # deploy shows up here. The secrets live on the "production" environment.
+  deploy:
+    if: startsWith(github.ref, 'refs/tags/post-')
+    needs: [ scan_ruby, lint, test, system-test ]
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://glitterbox.mrstebo.co.uk
+    # One deploy at a time, and never cancel one halfway through.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Build and release on Northflank
+        env:
+          NORTHFLANK_WEBHOOK_URL: ${{ secrets.NORTHFLANK_WEBHOOK_URL }}
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ vars.NORTHFLANK_PROJECT_ID }}
+          NORTHFLANK_WORKFLOW_ID: ${{ vars.NORTHFLANK_WORKFLOW_ID }}
+          DEPLOY_SHA: ${{ github.sha }}
+          DEPLOY_NAME: ${{ github.ref_name }}
+        run: bin/northflank-deploy
+
+      - name: Check the app and a profile answer
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors https://glitterbox.mrstebo.co.uk/up
+          curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors --output /dev/null https://daisy.glitterbox.page/
